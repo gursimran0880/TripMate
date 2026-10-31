@@ -1,0 +1,71 @@
+import { env } from '../config/env.js';
+import { AppError } from '../utils/AppError.js';
+import { getJson } from '../utils/http.js';
+
+function token() {
+  if (!env.mapboxToken) throw new AppError('MAPBOX_TOKEN is not configured on the server', 503);
+  return env.mapboxToken;
+}
+
+// Text search -> list of places with coordinates (Mapbox Geocoding v6).
+export async function geocode(query, limit = 5) {
+  const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(query)}&limit=${limit}&access_token=${token()}`;
+  const data = await getJson(url, 'Mapbox geocoding');
+  return data.features.map((f) => ({
+    id: f.id,
+    name: f.properties.name,
+    fullName: f.properties.full_address || f.properties.place_formatted || f.properties.name,
+    lng: f.geometry.coordinates[0],
+    lat: f.geometry.coordinates[1],
+  }));
+}
+
+// Our friendly category names -> Mapbox Search Box category ids.
+const CATEGORY_MAP = {
+  hotels: 'hotel',
+  restaurants: 'restaurant',
+  attractions: 'tourist_attraction',
+};
+
+// Points of interest of one category around a coordinate (Mapbox Search Box API).
+export async function nearbyPlaces({ lng, lat, category, limit = 10 }) {
+  const mapboxCategory = CATEGORY_MAP[category];
+  const url = `https://api.mapbox.com/search/searchbox/v1/category/${mapboxCategory}?proximity=${lng},${lat}&limit=${limit}&language=en&access_token=${token()}`;
+  const data = await getJson(url, 'Mapbox places');
+  return data.features.map((f) => ({
+    id: f.properties.mapbox_id,
+    name: f.properties.name,
+    address: f.properties.full_address || f.properties.address || '',
+    category,
+    lng: f.geometry.coordinates[0],
+    lat: f.geometry.coordinates[1],
+  }));
+}
+
+/**
+ * Directions between two points with alternative routes.
+ * profile: driving | driving-traffic | walking | cycling
+ */
+export async function directions({ from, to, profile = 'driving' }) {
+  const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`;
+  const url =
+    `https://api.mapbox.com/directions/v5/mapbox/${profile}/${coords}` +
+    `?alternatives=true&geometries=geojson&overview=full&steps=true&access_token=${token()}`;
+  const data = await getJson(url, 'Mapbox directions');
+  if (!data.routes?.length) throw new AppError('No route found between these places', 404);
+
+  // Mapbox returns the recommended route first; we also flag the truly fastest one.
+  const fastestDuration = Math.min(...data.routes.map((r) => r.duration));
+  return data.routes.map((r, index) => ({
+    id: index,
+    label: r.duration === fastestDuration ? 'Fastest' : `Alternative ${index}`,
+    isFastest: r.duration === fastestDuration,
+    distanceKm: +(r.distance / 1000).toFixed(1),
+    durationMin: Math.round(r.duration / 60),
+    geometry: r.geometry, // GeoJSON LineString, drawn by the frontend map
+    steps: r.legs[0].steps.map((s) => ({
+      instruction: s.maneuver.instruction,
+      distanceM: Math.round(s.distance),
+    })),
+  }));
+}

@@ -1,0 +1,187 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { CalendarPlus, Save, Sparkles, Wand2 } from 'lucide-react';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import GlassCard from '../components/GlassCard';
+import { ItineraryDetail } from '../components/ItineraryCard';
+import Loader from '../components/Loader';
+import PageHeader from '../components/PageHeader';
+import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
+import { itineraryService } from '../services/itineraryService';
+import { tripService } from '../services/tripService';
+
+export default function Planner() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    destination: params.get('destination') || '',
+    days: 3,
+    budget: 800,
+    currency: 'USD',
+    travelStyle: 'Adventure',
+    travelers: 1,
+    interests: '',
+  });
+  const [plan, setPlan] = useState(null);
+  const [savedId, setSavedId] = useState(null);
+  const [startDate, setStartDate] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | generating | saving
+
+  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  const generate = async (e) => {
+    e.preventDefault();
+    setStatus('generating');
+    setPlan(null);
+    setSavedId(null);
+    try {
+      const { plan: result, demo } = await itineraryService.generate(form);
+      setPlan(result);
+      toast.success(demo ? 'Showing a demo plan (no Gemini key on the server)' : 'Your itinerary is ready ✨');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setStatus('idle');
+    }
+  };
+
+  const save = async () => {
+    setStatus('saving');
+    try {
+      const saved = await itineraryService.save(form, plan);
+      setSavedId(saved.id);
+      toast.success('Itinerary saved');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setStatus('idle');
+    }
+  };
+
+  // Turn the saved itinerary into a dated trip on the "Saved Trips" page.
+  const addToTrips = async () => {
+    if (!startDate) return toast.error('Pick a start date first');
+    const end = new Date(startDate);
+    end.setDate(end.getDate() + Number(form.days) - 1);
+    try {
+      await tripService.create({
+        destination: form.destination,
+        start_date: startDate,
+        end_date: end.toISOString().slice(0, 10),
+        itinerary_id: savedId,
+        budget: Number(form.budget),
+      });
+      toast.success('Trip added!');
+      navigate('/trips');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader icon={Sparkles} title="AI Itinerary Planner" subtitle="Tell us the basics. Gemini builds a day-by-day plan within your budget." />
+
+      <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+        {/* ---------- Form ---------- */}
+        <GlassCard className="h-fit lg:sticky lg:top-24">
+          <form onSubmit={generate} className="space-y-4">
+            <div>
+              <label className="label" htmlFor="destination">Destination</label>
+              <input id="destination" required value={form.destination} onChange={update('destination')} placeholder="e.g. Lisbon, Portugal" className="input" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="days">Days</label>
+                <input id="days" type="number" min="1" max="14" required value={form.days} onChange={update('days')} className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor="travelers">Travellers</label>
+                <input id="travelers" type="number" min="1" max="20" value={form.travelers} onChange={update('travelers')} className="input" />
+              </div>
+            </div>
+            <div className="grid grid-cols-[1fr_100px] gap-3">
+              <div>
+                <label className="label" htmlFor="budget">Total budget</label>
+                <input id="budget" type="number" min="1" required value={form.budget} onChange={update('budget')} className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor="currency">Currency</label>
+                <select id="currency" value={form.currency} onChange={update('currency')} className="input">
+                  {CURRENCIES.map((c) => <option key={c} className="bg-ink-900">{c}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <span className="label">Travel style</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+                {TRAVEL_STYLES.map((s) => (
+                  <button
+                    type="button"
+                    key={s.value}
+                    onClick={() => setForm({ ...form, travelStyle: s.value })}
+                    className={`rounded-xl border p-2.5 text-left text-sm transition ${
+                      form.travelStyle === s.value ? 'neon-glow border-violet-500/60 bg-violet-600/20 text-white' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="mr-1">{s.emoji}</span> {s.value}
+                    <span className="block text-xs text-slate-500">{s.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="label" htmlFor="interests">Interests (optional)</label>
+              <input id="interests" value={form.interests} onChange={update('interests')} placeholder="street food, museums, hiking..." className="input" />
+            </div>
+
+            <button disabled={status === 'generating'} className="btn-primary w-full py-3">
+              <Wand2 className="h-4 w-4" /> {status === 'generating' ? 'Planning your trip...' : 'Generate itinerary'}
+            </button>
+          </form>
+        </GlassCard>
+
+        {/* ---------- Result ---------- */}
+        <div>
+          <AnimatePresence mode="wait">
+            {status === 'generating' && (
+              <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="glass rounded-2xl">
+                <Loader label="Gemini is crafting your perfect trip... (10-20s)" />
+              </motion.div>
+            )}
+            {!plan && status !== 'generating' && (
+              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass grid h-full min-h-80 place-items-center rounded-2xl p-8 text-center">
+                <div>
+                  <p className="text-5xl">🗺️</p>
+                  <p className="mt-3 font-semibold text-white">Your itinerary will appear here</p>
+                  <p className="mt-1 text-sm text-slate-400">Fill in the form and hit generate.</p>
+                </div>
+              </motion.div>
+            )}
+            {plan && (
+              <motion.div key="plan" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <div className="glass mb-4 flex flex-wrap items-center gap-3 rounded-2xl p-4">
+                  {!savedId ? (
+                    <button onClick={save} disabled={status === 'saving'} className="btn-primary">
+                      <Save className="h-4 w-4" /> {status === 'saving' ? 'Saving...' : 'Save itinerary'}
+                    </button>
+                  ) : (
+                    <>
+                      <span className="text-sm text-neon-lime">✓ Saved</span>
+                      <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input w-auto" aria-label="Trip start date" />
+                      <button onClick={addToTrips} className="btn-ghost"><CalendarPlus className="h-4 w-4" /> Add to my trips</button>
+                    </>
+                  )}
+                </div>
+                <ItineraryDetail plan={plan} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </>
+  );
+}

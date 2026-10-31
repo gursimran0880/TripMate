@@ -1,0 +1,240 @@
+# ✈️ TravelAI
+
+An AI-powered travel planning web app with a Gemini itinerary planner and chatbot, live weather from OpenWeather, Mapbox maps and routes, hotel suggestions, and Supabase auth and storage.
+
+| Layer    | Tech |
+|----------|------|
+| Frontend | React 19 + Vite, Tailwind CSS v4, React Router 7, Axios, Framer Motion, Zustand, react-hot-toast, mapbox-gl |
+| Backend  | Node.js 20+, Express 5, zod validation, helmet, rate limiting |
+| Data/Auth| Supabase (Postgres + Auth, with Google OAuth optional) |
+| APIs     | Gemini (`@google/genai`), OpenWeather (free tier), Mapbox (Geocoding, Search Box, Directions), open.er-api.com (currency, no key) |
+
+---
+
+## 📁 Folder structure
+
+```
+travelai/
+├── render.yaml                 # one-click backend deploy on Render
+├── supabase/
+│   ├── schema.sql              # tables, trigger, Row Level Security
+│   └── seed.sql                # optional dummy data
+├── backend/
+│   ├── .env.example
+│   └── src/
+│       ├── server.js           # Express app: middleware, routes, errors
+│       ├── config/             # env vars, Supabase + Gemini clients
+│       ├── middleware/         # requireAuth (JWT), validate (zod), errorHandler
+│       ├── routes/             # index.js (all endpoints) + schemas.js (validation rules)
+│       ├── controllers/        # request handlers (thin)
+│       ├── services/           # Gemini, OpenWeather, Mapbox, hotels, currency, prompts
+│       ├── data/sampleData.js  # dummy hotels + itinerary (demo mode)
+│       └── utils/              # AppError, fetch helper
+└── frontend/
+    ├── .env.example
+    ├── vercel.json             # SPA rewrites for React Router
+    └── src/
+        ├── main.jsx / App.jsx  # router, lazy-loaded pages, toasts
+        ├── index.css           # Tailwind v4 theme + glass / button utilities
+        ├── lib/                # supabase client, formatters
+        ├── services/           # axios API layer (one file per feature)
+        ├── store/              # Zustand: authStore, uiStore
+        ├── hooks/              # useAsync, useDebounce, useSpeech (voice)
+        ├── routes/             # ProtectedRoute, GuestRoute
+        ├── layouts/            # AppLayout (sidebar+navbar), AuthLayout
+        ├── components/         # Navbar, Sidebar, WeatherCard, ChatMessage, ItineraryCard,
+        │                       # RouteCard, HotelCard, Loader, Footer, MapView, ...
+        ├── pages/              # Home, Login, Signup, Dashboard, Planner, Chatbot, MapExplorer,
+        │                       # Hotels, Weather, SavedTrips, TravelTools, Profile, ...
+        └── data/sample.js      # destinations, travel styles, default checklist
+```
+
+---
+
+## 🔑 Step 0: Get your free API keys
+
+| Key | Where | Notes |
+|-----|-------|-------|
+| Gemini | https://aistudio.google.com/apikey | Free tier is enough for development |
+| Supabase URL + anon + service_role | supabase.com → New project → *Project Settings → API* | Free tier |
+| Mapbox token | https://account.mapbox.com/access-tokens | Default public token (`pk.…`) works for both frontend and backend |
+| OpenWeather | https://home.openweathermap.org/api_keys | New keys can take ~1–2 hours to activate |
+
+> **No keys yet?** The app still boots. Hotels and the itinerary planner fall back to sample data, and the other features show a clear "not configured" message.
+
+---
+
+## 1️⃣ Frontend setup
+
+```bash
+cd frontend
+npm install
+cp .env.example .env      # then fill in the values
+npm run dev               # http://localhost:5173
+```
+
+`frontend/.env`
+```
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...
+VITE_MAPBOX_KEY=pk.eyJ...
+VITE_OPENWEATHER_KEY=          # not used; weather goes through the backend (see below)
+VITE_API_URL=http://localhost:5000/api
+```
+
+**How Tailwind is set up (v4):** there is no `tailwind.config.js`. The `@tailwindcss/vite` plugin is registered in `vite.config.js`, and `src/index.css` starts with `@import 'tailwindcss'`. Colors and fonts are defined in an `@theme { … }` block. Reusable classes like `glass`, `btn-primary` and `input` are declared with `@utility`.
+
+**How the frontend works:**
+- `services/api.js` is one axios instance. A request interceptor attaches the Supabase JWT (`Authorization: Bearer …`) to every call, and a response interceptor turns errors into readable messages for toasts.
+- `store/authStore.js` (Zustand) holds the user and session, and exposes `signIn`, `signUp`, `signInWithGoogle` and `signOut`.
+- `routes/ProtectedRoute.jsx` sends logged-out users to `/login` and remembers where they were going.
+- `hooks/useAsync.js` wraps any async call with `loading`/`error` state and shows a toast on failure. Every page uses it.
+
+## 2️⃣ Backend setup
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # fill in values
+npm run dev               # http://localhost:5000  (auto-restarts on change)
+curl localhost:5000/health
+```
+
+`backend/.env`
+```
+PORT=5000
+CLIENT_URL=http://localhost:5173
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+OPENWEATHER_API_KEY=
+MAPBOX_TOKEN=
+```
+
+**Architecture:** `route → validate (zod) → controller → service → external API / Supabase`.
+- Express 5 forwards errors thrown in `async` handlers automatically, so controllers just `throw new AppError('msg', 404)` and `middleware/errorHandler.js` formats the JSON response.
+- `routes/schemas.js` holds every validation rule. Bad input returns `400 { error, details: [{ field, message }] }`.
+- `helmet`, CORS restricted to `CLIENT_URL`, and a rate limit of 100 requests per 15 minutes per IP.
+
+## 3️⃣ Supabase setup
+
+1. Create a project at supabase.com.
+2. Open **SQL Editor → New query**, paste [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. This creates:
+
+| Table | Purpose | Key columns |
+|-------|---------|-------------|
+| `users` | Profile (1:1 with `auth.users`) | `full_name`, `avatar_url`, `home_currency`, `travel_style` |
+| `chats` | One row per chat message | `conversation_id`, `role` (`user`/`assistant`), `content` |
+| `itineraries` | AI plans | `destination`, `days`, `budget`, `travel_style`, `plan` (jsonb) |
+| `saved_places` | Bookmarks / favorites | `name`, `category`, `lat`, `lng` |
+| `trips` | Dated trips | `start_date`, `end_date`, `status`, `checklist` (jsonb), `expenses` (jsonb) |
+
+   A trigger (`on_auth_user_created`) creates the `users` row automatically on signup. Row Level Security is enabled on every table, so a user can only access their own rows.
+3. **Authentication → URL Configuration:** set **Site URL** to `http://localhost:5173` and add `http://localhost:5173/**` to the redirect URLs.
+4. *(Optional)* Sign up in the app, then run [`supabase/seed.sql`](supabase/seed.sql) to fill your account with sample trips, bookmarks and a chat.
+
+## 4️⃣ Authentication
+
+- **Email/password:** `supabase.auth.signUp` and `signInWithPassword` in `authStore.js`. If "Confirm email" is on (the Supabase default), users get a confirmation email before they can log in. For quick local testing you can turn it off under *Authentication → Providers → Email*.
+- **Google (optional):** create an OAuth client in Google Cloud Console with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, then paste the client ID and secret into *Supabase → Authentication → Providers → Google*. The "Continue with Google" button then works with no code changes.
+- **JWT/session:** supabase-js stores the session and refreshes the token. The backend's `requireAuth` middleware verifies each request with `supabase.auth.getUser(token)` and sets `req.user`.
+- **Logout:** `signOut()` clears the session, and protected routes redirect to `/login`.
+
+## 5️⃣ AI chatbot (Gemini)
+
+- `backend/src/services/prompts.js` holds the **system prompt**: a smart travel guide that is budget-conscious, always gives a cheaper alternative, includes safety tips, orders places geographically, and keeps answers short in markdown.
+- `POST /api/chat` loads the last 20 messages of the conversation, sends them to Gemini as context, saves both messages to `chats`, and returns the reply.
+- The UI has a floating bubble on every page (`FloatingChat`) and a full ChatGPT-style page with conversation history (`/chat`). Both use the same `ChatWindow` component.
+- **Voice assistant:** the 🎤 button uses the browser's free Web Speech API for speech-to-text, and the 🔊 icon on a reply reads it aloud. This works best in Chrome and Edge.
+- **Itineraries:** `POST /api/itineraries/generate` uses `responseMimeType: 'application/json'` so Gemini returns structured JSON (days → activities, food, transport, costs, budget breakdown, safety and packing tips). That JSON is rendered by `ItineraryDetail`.
+
+## 6️⃣ Weather (OpenWeather)
+
+- `GET /api/weather?city=Paris` or `?lat=..&lon=..` calls the **current weather** and **5-day / 3-hour forecast** endpoints in parallel. The backend groups the forecast by day into min/max temperature, humidity, wind, and rain chance (`pop`).
+- The OpenWeather key stays on the **backend**, so it is never exposed in the browser. That is why `VITE_OPENWEATHER_KEY` is unused.
+- **Dynamic backgrounds:** `WEATHER_THEMES` in `WeatherCard.jsx` maps conditions (Clear, Rain, Snow…) to gradients, and the Weather page tints itself to match.
+
+## 7️⃣ Maps & routes (Mapbox)
+
+- `MapView.jsx` is a reusable mapbox-gl map (dark style) with colored markers, popups, route lines, a zoom control and live GPS (`GeolocateControl`).
+- **Map Explorer:** search a destination and toggle Attractions, Restaurants and Hotels (Mapbox Search Box category API). Then plan a route from your location, a search result, or a point clicked on the map, by driving, walking or cycling.
+- `GET /api/map/directions` requests `alternatives=true`. The **fastest** route is flagged, and alternatives are listed as `RouteCard`s with time and distance. Selecting one highlights it on the map, and the **navigation panel** steps through turn-by-turn instructions.
+- **Hotels page:** real hotels near the destination come from Mapbox. There is no free API with live hotel prices, so each hotel gets a stable **estimated** price and rating (marked "est."). Swap `estimate()` in `backend/src/services/hotelService.js` for Amadeus or Booking.com to get live prices.
+
+## Extra features included
+
+| Feature | Where |
+|---------|-------|
+| Voice assistant | Chat mic and read-aloud (`hooks/useSpeech.js`) |
+| AI travel tips | `GET /api/ai/tips` → `TravelTips` (Weather, Itinerary, Tools pages) |
+| AI recommendation engine | `GET /api/ai/recommendations` uses your bookmarks and travel style (Dashboard) |
+| Expense calculator | Per trip (saved to DB) and on the Tools page (saved in localStorage) |
+| Currency converter | `GET /api/currency/convert` (free, no key, cached for 1 hour) |
+| Travel checklist | Per trip with a default packing list, plus on the Tools page |
+| Bookmark destinations | Map Explorer and Hotels → `saved_places` |
+
+---
+
+## 📡 API reference (base: `/api`)
+
+🔒 = requires `Authorization: Bearer <supabase access token>`
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET 🔒 | `/auth/me` | Current user + profile |
+| PUT 🔒 | `/auth/profile` | Update `full_name`, `avatar_url`, `home_currency`, `travel_style` |
+| POST 🔒 | `/chat` | `{ message, conversationId? }` → `{ reply, conversationId }` |
+| GET 🔒 | `/chat/conversations` | Recent conversations |
+| GET/DELETE 🔒 | `/chat/:conversationId` | Messages / delete conversation |
+| POST 🔒 | `/itineraries/generate` | `{ destination, days, budget, currency, travelStyle, travelers, interests? }` → `{ plan }` |
+| POST 🔒 | `/itineraries` | Save `{ ...input, plan }` |
+| GET 🔒 | `/itineraries`, `/itineraries/:id` | List / one |
+| DELETE 🔒 | `/itineraries/:id` | Delete |
+| GET | `/weather?city=` or `?lat=&lon=` | `{ current, forecast[5] }` |
+| GET | `/map/geocode?q=` | Place search |
+| GET | `/map/places?lng=&lat=&category=hotels\|restaurants\|attractions` | Nearby POIs |
+| GET | `/map/directions?fromLng=&fromLat=&toLng=&toLat=&profile=` | Routes with alternatives |
+| GET | `/hotels?destination=` or `?lat=&lng=` `&maxPrice=&minRating=` | Hotel suggestions |
+| GET 🔒 | `/ai/tips?destination=` | AI tips |
+| GET 🔒 | `/ai/recommendations` | AI destination ideas |
+| GET | `/currency/convert?from=USD&to=INR&amount=100` | Conversion |
+| GET/POST 🔒 | `/trips` | List (`?status=`) / create |
+| PATCH/DELETE 🔒 | `/trips/:id` | Update (incl. checklist, expenses) / delete |
+| GET/POST 🔒 | `/places` | Bookmarks list (`?category=`) / create |
+| PATCH/DELETE 🔒 | `/places/:id` | Update / delete |
+
+---
+
+## 8️⃣ Deployment
+
+### Database: Supabase
+It's already hosted. After deploying the frontend, go to **Authentication → URL Configuration**: set **Site URL** to your Vercel URL and add `https://your-app.vercel.app/**` to the redirect URLs.
+
+### Backend: Render
+1. Push this repo to GitHub.
+2. Render → **New → Blueprint** → select the repo. `render.yaml` sets up the service (root `backend`, `npm ci`, `npm start`, health check `/health`).
+   *Manual alternative:* New → Web Service, Root Directory `backend`, Build `npm ci`, Start `npm start`.
+3. Fill in the env vars. Set `CLIENT_URL` to your Vercel URL (comma-separate several, e.g. a preview URL).
+4. Note the URL, e.g. `https://travelai-api.onrender.com`.
+> Free Render instances sleep after inactivity, so the first request can take about 30–50 seconds.
+
+### Frontend: Vercel
+1. Vercel → **Add New → Project** → import the repo.
+2. **Root Directory:** `frontend`. The framework preset is detected as Vite (build `npm run build`, output `dist`).
+3. Add the env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_MAPBOX_KEY`, and `VITE_API_URL=https://travelai-api.onrender.com/api`.
+4. Deploy. `vercel.json` rewrites every path to `index.html`, so refreshing `/dashboard` works.
+5. In the Mapbox account, optionally restrict your public token to your Vercel domain.
+
+---
+
+## 🔐 Security notes
+- `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` and `OPENWEATHER_API_KEY` exist **only** on the backend. Never prefix them with `VITE_`.
+- The backend filters every query by `req.user.id`, and RLS adds a second layer of protection.
+- `.env` files are git-ignored.
+
+## 🧩 Scaling ideas
+- Stream Gemini replies (`generateContentStream`) for token-by-token chat.
+- Add Redis caching for weather and POI responses.
+- Replace estimated hotel prices with a booking API.
+- Add tests (Vitest + Supertest) and CI.

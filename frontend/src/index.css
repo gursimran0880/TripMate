@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+/* ---------- Design tokens (Tailwind v4 reads these as theme values) ---------- */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+
+  --color-ink-950: #05060f;   /* page background (near black) */
+  --color-ink-900: #0a0d1f;   /* deep blue */
+  --color-ink-800: #11163a;
+  --color-neon-cyan: #22d3ee;
+  --color-neon-pink: #f472b6;
+  --color-neon-lime: #a3e635;
+}
+
+/* ---------- Base styles ---------- */
+html { color-scheme: dark; }
+body {
+  @apply bg-ink-950 font-sans text-slate-200 antialiased;
+  /* Soft deep-blue / purple glows behind everything */
+  background-image:
+    radial-gradient(60rem 40rem at 10% -10%, rgb(79 70 229 / 0.25), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 10%, rgb(168 85 247 / 0.2), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 120%, rgb(34 211 238 / 0.08), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* ---------- Reusable utilities ---------- */
+
+/* Glassmorphism card */
+@utility glass {
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+}
+
+/* Purple -> blue gradient text */
+@utility text-gradient {
+  background: linear-gradient(90deg, #a78bfa, #818cf8 40%, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Neon glow for highlighted elements */
+@utility neon-glow {
+  box-shadow: 0 0 0 1px rgb(168 85 247 / 0.5), 0 0 24px rgb(168 85 247 / 0.35);
+}
+
+/* Buttons, inputs and chips (defined as utilities so they can be combined with @apply) */
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+           disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400;
+}
+@utility btn-primary {
+    @apply btn bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/40 hover:from-violet-500 hover:to-indigo-500;
+}
+@utility btn-ghost {
+    @apply btn border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10;
+}
+@utility input {
+    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-slate-500
+           outline-none transition focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/30;
+}
+@utility label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400;
+}
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300;
+}
+
+/* Markdown inside chat bubbles */
+.prose-chat p { @apply my-1.5; }
+.prose-chat ul { @apply my-1.5 list-disc pl-5; }
+.prose-chat ol { @apply my-1.5 list-decimal pl-5; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply mt-3 mb-1 font-semibold text-white; }
+.prose-chat strong { @apply text-white; }
+.prose-chat a { @apply text-neon-cyan underline; }
+
+/* Thin scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
+
+/* Mapbox popup restyle for dark theme */
+.mapboxgl-popup-content { @apply rounded-xl! bg-ink-900! text-slate-200! shadow-xl!; }
+.mapboxgl-popup-tip { border-top-color: var(--color-ink-900) !important; border-bottom-color: var(--color-ink-900) !important; }
