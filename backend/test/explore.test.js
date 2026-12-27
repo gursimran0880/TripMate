@@ -30,10 +30,10 @@ test('places from all boxes are joined, closest first, even if one box fails', a
 
 test('map entries that are not hotels or petrol pumps are left out', () => {
   const fits = (category, names, extra) => names.filter((name) => looksRight({ name, ...extra }, category));
-  const pumps = ['IndianOil', 'Bharat Petroleum', 'Modern Service Station', 'single nozal cng station', 'Shell'];
-  assert.deepEqual(fits('fuel', [...pumps, 'Snow Dress Shop', 'Bharat Gas', 'Indane Gas Agency', 'Car Parking', 'EV charging Point', 'Auto Stand']), pumps);
-  const hotels = ['Hotel Samrat', 'Zostel Hostel', 'YMCA', 'Ginger Suites'];
-  assert.deepEqual(fits('hotels', [...hotels, 'Ramesh Kumar', 'Sharma Medical Store']), hotels);
+  const pumps = ['IndianOil', 'Bharat Petroleum', 'Modern Service Station', 'IGL', 'single nozal cng station', 'Shell'];
+  assert.deepEqual(fits('fuel', [...pumps, 'Snow Dress Shop', 'Bharat Gas', 'Indane Gas Agency', 'Car Parking', 'EV charging Point', 'Auto Stand', 'Government Booster Pump Station']), pumps);
+  const hotels = ['Hotel Samrat', 'New Jharkhand Bhawan', 'Zostel Hostel', 'YMCA', 'Ginger Suites'];
+  assert.deepEqual(fits('hotels', [...hotels, 'Ramesh Kumar', 'Sharma Medical Store', 'The Imperial Spa and Salon']), hotels);
   assert.deepEqual(fits('hotels', ['The Imperial', 'City Medical'], { phone: '+91 11' }), ['The Imperial']);
 });
 
