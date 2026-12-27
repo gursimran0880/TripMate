@@ -9,7 +9,7 @@ import { tripService } from '../services/tripService';
 
 // Turns a saved itinerary into a trip with dates, then opens it.
 export default function AddToTrips({ itinerary }) {
-  const [startDate, setStartDate] = useState('');
+  const [startDate, setStartDate] = useState(itinerary.plan?.startDate >= today() ? itinerary.plan.startDate : '');
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
 

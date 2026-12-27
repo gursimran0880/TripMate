@@ -4,6 +4,8 @@ A travel planning web app for phones and computers: AI itineraries on a map, wea
 
 Based on [travelAI](https://github.com/KanavBansal1/travelAI) by Kanav Bansal.
 
+**AI Planner** (`/planner`): enter where you start, where you go, the date, days and budget. The plan holds the best way to get there, hotel suggestions, and each day's route and weather. Fares, times and hotel prices in it are AI estimates.
+
 ## What each trip has
 
 | Tab | What it does |

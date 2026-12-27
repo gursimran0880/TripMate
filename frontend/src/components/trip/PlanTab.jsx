@@ -44,7 +44,6 @@ export default function PlanTab({ trip }) {
   }, [located, day, trip.stay]);
 
   const plan = itinerary.data?.plan;
-  const visiblePlan = plan && day != null ? { ...plan, days: plan.days.filter((d) => d.day === day) } : plan;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_460px]">
@@ -73,8 +72,8 @@ export default function PlanTab({ trip }) {
       <div className="min-w-0">
         {itinerary.loading ? (
           <Skeleton className="h-64" />
-        ) : visiblePlan ? (
-          <ItineraryDetail plan={visiblePlan} />
+        ) : plan ? (
+          <ItineraryDetail plan={plan} destination={trip.destination} startDate={trip.start_date} travelers={itinerary.data.travelers} onlyDay={day} />
         ) : (
           <EmptyState icon={Sparkles} title="No plan for this trip yet" message="Let AI build a day-by-day plan. Its stops then appear on the map." action={<Link to={`/planner?trip=${trip.id}`} className="btn-primary">Plan this trip</Link>} />
         )}

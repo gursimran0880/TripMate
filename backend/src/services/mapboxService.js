@@ -54,6 +54,13 @@ export async function nearbyPlaces({ lng, lat, category, limit = 10 }) {
   }));
 }
 
+// Length of the drive between two points, without the route itself.
+export async function drivingDistance(from, to) {
+  const url = `https://api.mapbox.com/directions/v5/mapbox/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false&access_token=${token()}`;
+  const [route] = (await getJson(url, 'Mapbox directions')).routes || [];
+  return route ? { distanceKm: Math.round(route.distance / 1000), hours: +(route.duration / 3600).toFixed(1) } : null;
+}
+
 /**
  * Directions between two points with alternative routes.
  * profile: driving | driving-traffic | walking | cycling

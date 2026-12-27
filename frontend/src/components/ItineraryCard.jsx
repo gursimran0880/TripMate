@@ -1,7 +1,12 @@
 import { motion } from 'framer-motion';
-import { Backpack, Bus, CalendarDays, ShieldCheck, Trash2, Utensils, Wallet } from 'lucide-react';
+import { Backpack, Bus, CalendarDays, Navigation, ShieldCheck, Trash2, Utensils, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAsync } from '../hooks/useAsync';
+import { addDays } from '../lib/dates';
 import { formatDate, formatMoney } from '../lib/format';
+import { dayRouteUrl } from '../lib/links';
+import { weatherService } from '../services/weatherService';
+import { DayWeatherLine, HotelPicks, Journey, WeatherNote } from './PlanExtras';
 
 // Small summary card for lists (dashboard, saved trips).
 export default function ItineraryCard({ itinerary, onDelete, index = 0 }) {
@@ -37,9 +42,17 @@ export default function ItineraryCard({ itinerary, onDelete, index = 0 }) {
   );
 }
 
-// Full, day-by-day view of an AI-generated plan.
-export function ItineraryDetail({ plan }) {
+// The whole AI-generated plan: getting there, hotels, then each day with its route and weather.
+// `startDate` is the trip's own date if it has one. `onlyDay` shows a single day.
+export function ItineraryDetail({ plan, destination, startDate = plan.startDate, travelers, onlyDay = null }) {
   const currency = plan.currency || 'USD';
+  const days = plan.days || [];
+  const weather = useAsync(
+    async () => (startDate && days.length ? weatherService.forTrip(destination, startDate, days.length) : null),
+    [destination, startDate, days.length],
+    { toastOnError: false },
+  );
+
   return (
     <div className="space-y-5">
       <div className="card rounded-2xl border-leaf-200 bg-leaf-50 p-5">
@@ -50,7 +63,15 @@ export function ItineraryDetail({ plan }) {
         </p>
       </div>
 
-      {plan.days?.map((day, i) => (
+      {onlyDay == null && (
+        <>
+          <Journey travel={plan.travel} origin={plan.origin} destination={destination} currency={currency} />
+          <HotelPicks hotels={plan.hotels} destination={destination} currency={currency} startDate={startDate} days={days.length} travelers={travelers} />
+        </>
+      )}
+
+      {startDate && <WeatherNote weather={weather.data} loading={weather.loading} error={weather.error} onRetry={weather.reload} />}
+      {days.map((day, i) => (onlyDay == null || day.day === onlyDay) && (
         <motion.div
           key={day.day}
           initial={{ opacity: 0, x: -10 }}
@@ -61,9 +82,12 @@ export function ItineraryDetail({ plan }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-ink">
               <span className="font-display text-leaf-700">Day {day.day}</span> · {day.theme}
+              {startDate && <span className="block text-sm font-normal text-muted">{formatDate(addDays(startDate, i), { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
             </h3>
             <span className="chip">{formatMoney(day.dailyCost, currency)}</span>
           </div>
+
+          <DayWeatherLine day={weather.data?.[i]} />
 
           {/* Timeline of activities */}
           <ol className="mt-4 space-y-3 border-l border-leaf-200 pl-4">
@@ -74,6 +98,7 @@ export function ItineraryDetail({ plan }) {
                 <p className="font-medium text-ink">
                   {a.title} <span className="font-normal text-muted">@ {a.place}</span>
                 </p>
+                {a.getThere && <p className="flex items-center gap-1.5 text-sm text-body"><Navigation className="h-3.5 w-3.5 shrink-0 text-leaf-600" /> {a.getThere}</p>}
                 <p className="text-sm text-muted">{a.description}</p>
                 {a.estimatedCost > 0 && <p className="text-xs text-muted">~{formatMoney(a.estimatedCost, currency)}</p>}
               </li>
@@ -94,6 +119,7 @@ export function ItineraryDetail({ plan }) {
               <p className="text-muted">{day.transport}</p>
             </div>
           </div>
+          <DayRoute day={day} destination={destination} />
         </motion.div>
       ))}
 
@@ -113,6 +139,16 @@ export function ItineraryDetail({ plan }) {
         <TipList icon={Backpack} title="Packing tips" items={plan.packingTips} />
       </div>
     </div>
+  );
+}
+
+function DayRoute({ day, destination }) {
+  const places = (day.activities || []).map((a) => a.place).filter(Boolean);
+  if (places.length < 2) return null;
+  return (
+    <a href={dayRouteUrl(places, destination)} target="_blank" rel="noreferrer" className="btn-ghost mt-4 px-3 py-2 text-xs">
+      <Navigation className="h-3.5 w-3.5" /> Day {day.day} route in Google Maps
+    </a>
   );
 }
 
