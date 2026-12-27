@@ -24,7 +24,7 @@ const NONE = []; // shared, so a map without markers or routes doesn't redraw on
  * Reusable Mapbox map.
  * Props:
  *  - center: { lng, lat }        -> map flies here when it changes
- *  - markers: [{ id, lng, lat, category, title, subtitle, label, size }] -> size 'small' draws a dot, for long lists
+ *  - markers: [{ id, lng, lat, category, title, subtitle, label, size }]; size 'small' draws a dot, open shows its popup
  *  - routes:  [{ id, geometry }] -> GeoJSON lines; `selectedRouteId` is highlighted
  *  - fitMarkers                  -> zoom to show every marker when the list changes
  *  - onMarkerClick(marker)
@@ -78,7 +78,9 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
         .setLngLat([m.lng, m.lat])
         .setPopup(popup)
         .addTo(map);
-      marker.getElement().addEventListener('click', () => markerClickRef.current?.(m));
+      // Later, because the map closes popups on this same click
+      marker.getElement().addEventListener('click', () => setTimeout(() => markerClickRef.current?.(m)));
+      if (m.open) marker.togglePopup();
       return marker;
     });
     if (fitMarkers && markers.length) {

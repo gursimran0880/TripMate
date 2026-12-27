@@ -141,7 +141,7 @@ export default function MapExplorer() {
 
   // Build marker list for the map (memoized so markers don't flicker on every render)
   const markers = useMemo(() => {
-    const list = places.map((p) => ({ ...p, title: p.name, subtitle: p.address, category, size: p.id === selectedId ? 'big' : 'small' }));
+    const list = places.map((p) => ({ ...p, title: p.name, subtitle: p.address, category, size: p.id === selectedId ? undefined : 'small', open: p.id === selectedId }));
     if (from) list.push({ id: 'from', ...from, title: 'Start', subtitle: from.name, category: 'start' });
     if (to) list.push({ id: 'to', ...to, title: 'Destination', subtitle: to.name, category: 'end' });
     return list;

@@ -2,7 +2,7 @@ import { Bookmark, Globe, Navigation, Phone } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { commonTypes, NO_FILTERS } from '../lib/placeFilters';
 
-const DISTANCES = [1, 2, 5];
+const DISTANCES = [1, 2, 5, 10, 20];
 const LEVELS = [
   { value: 1, label: 'Budget' },
   { value: 2, label: 'Mid-range' },
@@ -28,6 +28,8 @@ function Chips({ label, options, value, onChange }) {
 export function PlaceFilters({ places, filters, onChange, hasBudget, levels, levelsLoading }) {
   const set = (key) => (value) => onChange({ ...filters, [key]: value });
   const types = commonTypes(places);
+  const farthest = Math.max(...places.map((p) => p.distanceKm));
+  const distances = DISTANCES.filter((km) => km < farthest); // the others would not leave anything out
   const unknown = filters.level && levels ? places.filter((p) => !levels[p.id]).length : 0;
   return (
     <div className="space-y-3">
@@ -41,7 +43,7 @@ export function PlaceFilters({ places, filters, onChange, hasBudget, levels, lev
           )}
         </div>
       )}
-      <Chips label="Distance" options={DISTANCES.map((km) => ({ value: km, label: `Within ${km} km` }))} value={filters.maxKm} onChange={set('maxKm')} />
+      {distances.length > 0 && <Chips label="Distance" options={distances.map((km) => ({ value: km, label: `Within ${km} km` }))} value={filters.maxKm} onChange={set('maxKm')} />}
       {types.length > 1 && <Chips label="Type" options={types.map((t) => ({ value: t, label: t }))} value={filters.type} onChange={set('type')} />}
     </div>
   );
@@ -58,7 +60,7 @@ export function PlaceList({ places, total, levels, selectedId, onSelect, onRoute
   return (
     <div>
       <p role="status" className="mb-2 text-sm text-body">
-        {places.length === total ? `${total} places` : `${places.length} of ${total} places`}
+        {places.length === total ? `${total} places, closest first` : `${places.length} of ${total} places`}
         {places.length !== total && <button onClick={() => onClear(NO_FILTERS)} className="ml-2 text-leaf-700 underline">Clear filters</button>}
       </p>
       <ul ref={list} className="relative max-h-96 space-y-2 overflow-y-auto pr-1">

@@ -8,7 +8,18 @@ const PER_REQUEST = 25; // Mapbox's maximum
 const NEAR_KM = 6; // half the width of the searched square
 const FAR_KM = 25; // used when there is little nearby, such as in the hills
 const ENOUGH = 20;
-const NOT_FUEL = /pollution|\bpuc\b|charging|\bev\b/i; // Mapbox lists these as petrol stations too
+
+// Mapbox lists many other things as hotels and petrol stations: shops, garages, even people's names.
+const FUEL = /petrol|fuel|diesel|pump|filling|\bcng\b|(service|gas) station|\boil\b|indian ?oil|iocl|bharat|bpcl|hindustan|hpcl|\bhp\b|shell|reliance|\bjio|nayara|essar|\bbp\b|total|esso|exxon|mobil|chevron|texaco|caltex|petronas|repsol/i;
+const NOT_FUEL = /pollution|\bpuc\b|charging|\bev\b|cylinder|\blpg\b|indane|gas (agency|service)|bharat ?gas|hp gas|parking|garage/i;
+const HOTEL = /hotel|motel|hostel|\binns?\b|resort|guest|lodge|lodging|stay|palace|residency|residence|suites?|villa|cottage|retreat|b ?& ?b|\bbnb\b|oyo|treebo|house|haveli|\bcamps?\b|rooms?|ymca|ywca|bhaw?van|dharamshala/i;
+const NOT_HOTEL = /medical|pharmacy|chemist|clinic|hospital|travels|\bstores?\b|property dealer/i;
+
+export function looksRight(place, category) {
+  if (category === 'fuel') return FUEL.test(place.name) && !NOT_FUEL.test(place.name);
+  if (category === 'hotels') return !NOT_HOTEL.test(place.name) && (HOTEL.test(place.name) || Boolean(place.phone || place.website));
+  return true;
+}
 
 const cachedPlaces = createCache({ ttlMs: 60 * 60 * 1000, max: 200 });
 
@@ -31,7 +42,7 @@ async function searchSquare(center, category, km) {
   const worked = answers.filter((a) => a.status === 'fulfilled');
   if (!worked.length) throw answers[0].reason;
   const unique = new Map(worked.flatMap((a) => a.value).map((p) => [p.id, p]));
-  return [...unique.values()].filter((p) => category !== 'fuel' || !NOT_FUEL.test(p.name));
+  return [...unique.values()].filter((p) => looksRight(p, category));
 }
 
 // Up to 100 places of one category around a point, closest first.
