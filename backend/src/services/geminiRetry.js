@@ -4,7 +4,7 @@ import { AppError } from '../utils/AppError.js';
 export const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 
 const HEAD_START_MS = 10_000;
-const DEADLINE_MS = 55_000; // the frontend gives up after 60 seconds, or 75 for an itinerary, which first loads map data
+const DEADLINE_MS = 55_000; // the frontend gives up after 60 seconds, or 120 for an itinerary, which takes more steps
 const BUSY = [500, 502, 503, 504]; // often works a moment later, so these get a second try
 const TRY_NEXT = [404, 429, ...BUSY]; // over its limit or unavailable
 

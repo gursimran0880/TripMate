@@ -7,9 +7,10 @@ function ensureClient() {
   if (!gemini) throw new AppError('GEMINI_API_KEY is not configured on the server', 503);
 }
 
-function generate(contents, config) {
+function generate(contents, config, options) {
   return withModelFallback([GEMINI_MODEL, ...FALLBACK_MODELS], (model, abortSignal) =>
     gemini.models.generateContent({ model, contents, config: { ...config, abortSignal } }),
+    options,
   );
 }
 
@@ -35,13 +36,13 @@ export async function chatWithGemini(history, message) {
  * Ask Gemini for JSON output and parse it.
  * responseMimeType forces the model to reply with valid JSON only.
  */
-export async function generateJson(prompt) {
+export async function generateJson(prompt, options) {
   ensureClient();
   const response = await generate(prompt, {
     systemInstruction: TRAVEL_GUIDE_PROMPT,
     responseMimeType: 'application/json',
     temperature: 0.6,
-  });
+  }, options);
   try {
     return JSON.parse(response.text);
   } catch {
