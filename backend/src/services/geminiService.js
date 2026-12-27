@@ -1,9 +1,16 @@
 import { gemini, GEMINI_MODEL } from '../config/gemini.js';
 import { AppError } from '../utils/AppError.js';
+import { FALLBACK_MODELS, withModelFallback } from './geminiRetry.js';
 import { TRAVEL_GUIDE_PROMPT } from './prompts.js';
 
 function ensureClient() {
   if (!gemini) throw new AppError('GEMINI_API_KEY is not configured on the server', 503);
+}
+
+function generate(contents, config) {
+  return withModelFallback([GEMINI_MODEL, ...FALLBACK_MODELS], (model, abortSignal) =>
+    gemini.models.generateContent({ model, contents, config: { ...config, abortSignal } }),
+  );
 }
 
 /**
@@ -20,11 +27,7 @@ export async function chatWithGemini(history, message) {
     { role: 'user', parts: [{ text: message }] },
   ];
 
-  const response = await gemini.models.generateContent({
-    model: GEMINI_MODEL,
-    contents,
-    config: { systemInstruction: TRAVEL_GUIDE_PROMPT, temperature: 0.7 },
-  });
+  const response = await generate(contents, { systemInstruction: TRAVEL_GUIDE_PROMPT, temperature: 0.7 });
   return response.text;
 }
 
@@ -34,10 +37,10 @@ export async function chatWithGemini(history, message) {
  */
 export async function generateJson(prompt) {
   ensureClient();
-  const response = await gemini.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: prompt,
-    config: { systemInstruction: TRAVEL_GUIDE_PROMPT, responseMimeType: 'application/json', temperature: 0.6 },
+  const response = await generate(prompt, {
+    systemInstruction: TRAVEL_GUIDE_PROMPT,
+    responseMimeType: 'application/json',
+    temperature: 0.6,
   });
   try {
     return JSON.parse(response.text);
