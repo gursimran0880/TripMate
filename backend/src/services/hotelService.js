@@ -23,7 +23,7 @@ export async function findHotels({ destination, lat, lng, checkin, checkout }) {
   if (demo) {
     center = { lat: SAMPLE_HOTELS[0].lat, lng: SAMPLE_HOTELS[0].lng };
   } else if (!center) {
-    const [place] = await geocode(destination, 1);
+    const [place] = await geocode(destination, { limit: 1 });
     if (!place) return { center: null, hotels: [] };
     center = { lat: place.lat, lng: place.lng };
   }

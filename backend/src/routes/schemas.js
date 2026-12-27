@@ -39,7 +39,7 @@ export const schemas = {
     .object({ city: z.string().trim().min(1).optional(), lat: lat.optional(), lon: lng.optional() })
     .refine((q) => q.city || (q.lat != null && q.lon != null), 'Provide either city or lat & lon'),
 
-  geocode: z.object({ q: z.string().trim().min(2) }),
+  geocode: z.object({ q: z.string().trim().min(2).max(200), kind: z.enum(['destination']).optional() }),
 
   places: z.object({
     lng,

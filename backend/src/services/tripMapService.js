@@ -9,7 +9,7 @@ const cachedStop = createCache({ ttlMs: HOUR, max: 2000 });
 
 export async function destinationCenter(destination) {
   return cachedCenter(destination.toLowerCase(), async () => {
-    const [place] = await geocode(destination, 1);
+    const [place] = await geocode(destination, { limit: 1 });
     return place ? { lat: place.lat, lng: place.lng } : null;
   });
 }

@@ -7,6 +7,7 @@ import Card from '../components/Card';
 import { ItineraryDetail } from '../components/ItineraryCard';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
+import PlaceSearch from '../components/PlaceSearch';
 import { CURRENCIES, DEFAULT_CHECKLIST, TRAVEL_STYLES } from '../data/sample';
 import { addDays, tripLength } from '../lib/dates';
 import { uid } from '../lib/format';
@@ -113,7 +114,7 @@ export default function Planner() {
           <form onSubmit={generate} className="space-y-4">
             <div>
               <label className="label" htmlFor="destination">Destination</label>
-              <input id="destination" required value={form.destination} onChange={update('destination')} placeholder="e.g. Lisbon, Portugal" className="input" />
+              <PlaceSearch id="destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => setForm((f) => ({ ...f, destination }))} placeholder="e.g. Lisbon, Portugal" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
