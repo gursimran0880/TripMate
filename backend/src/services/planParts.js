@@ -21,8 +21,11 @@ const travelSchema = z.object({
 const hotelSchema = z.object({ name: required, area: text, level: text, pricePerNight: amount, reason: text });
 
 export function cleanPlan(plan) {
+  // The AI is unreliable at adding up, so the total is worked out here
+  const sum = Object.values(plan.budgetBreakdown ?? {}).reduce((total, n) => total + amount.parse(n), 0);
   return {
     ...plan,
+    totalEstimatedCost: sum || amount.parse(plan.totalEstimatedCost),
     travel: travelSchema.nullable().catch(null).parse(plan.travel ?? null),
     hotels: list(hotelSchema).parse(plan.hotels),
   };

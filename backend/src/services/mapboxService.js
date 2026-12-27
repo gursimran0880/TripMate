@@ -18,6 +18,7 @@ export async function geocode(query, { limit = 5, kind } = {}) {
   return data.features.map((f) => ({
     id: f.id,
     name: f.properties.name,
+    type: f.properties.feature_type, // country, region, district, place (a town or city), locality...
     area: f.properties.place_formatted || '', // what it is in, e.g. "Himachal Pradesh, India"
     fullName: f.properties.full_address || f.properties.place_formatted || f.properties.name,
     lng: f.geometry.coordinates[0],

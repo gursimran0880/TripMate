@@ -61,6 +61,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
         <p className="mt-3 text-sm">
           Estimated total: <span className="font-semibold text-leaf-700">{formatMoney(plan.totalEstimatedCost, currency)}</span>
         </p>
+        {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey and hotel. The amounts beside each day don't.</p>}
       </div>
 
       {onlyDay == null && (
