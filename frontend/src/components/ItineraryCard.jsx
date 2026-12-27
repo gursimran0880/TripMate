@@ -61,7 +61,12 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
         <p className="mt-3 text-sm">
           Estimated total: <span className="font-semibold text-leaf-700">{formatMoney(plan.totalEstimatedCost, currency)}</span>
         </p>
-        {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey and hotel. The amounts beside each day don't.</p>}
+        {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey, hotel and local transport. The amounts beside each day are for activities and food.</p>}
+        {plan.totalEstimatedCost > plan.budget && (
+          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+            This plan is {formatMoney(plan.totalEstimatedCost - plan.budget, currency)} over your budget of {formatMoney(plan.budget, currency)}.
+          </p>
+        )}
       </div>
 
       {onlyDay == null && (
