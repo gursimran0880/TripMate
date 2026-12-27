@@ -49,11 +49,11 @@ export default function PhotoAlbum({ photos, setPhotos, groups, trips }) {
     <>
       <div className="mb-4 flex min-h-11 flex-wrap items-center gap-2">
         <button onClick={() => setSelected(selected ? null : new Set())} className="btn-ghost">{selected ? 'Cancel' : 'Select'}</button>
-        {selected && <span className="text-sm text-slate-400">{selected.size} selected</span>}
+        {selected && <span className="text-sm text-muted">{selected.size} selected</span>}
         {selected?.size > 0 && (
           <>
             <div className="w-44"><TripSelect trips={trips} placeholder="Move to..." onChange={(id) => move([...selected], id)} /></div>
-            <button onClick={() => remove([...selected])} className="btn-ghost px-3 text-red-300" aria-label="Delete selected"><Trash2 className="h-4 w-4" /></button>
+            <button onClick={() => remove([...selected])} className="btn-ghost px-3 text-red-700" aria-label="Delete selected"><Trash2 className="h-4 w-4" /></button>
           </>
         )}
       </div>

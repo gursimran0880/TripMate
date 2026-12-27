@@ -19,7 +19,7 @@ export default function AppLayout() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:py-8"
+          className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-24 lg:pt-8"
         >
           <Outlet />
         </motion.main>

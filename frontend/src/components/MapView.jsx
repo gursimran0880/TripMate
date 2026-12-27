@@ -7,14 +7,14 @@ mapboxgl.accessToken = TOKEN;
 
 // Marker colours per category
 export const MARKER_COLORS = {
-  hotels: '#a855f7',
-  restaurants: '#f472b6',
-  attractions: '#22d3ee',
-  destination: '#a3e635',
-  start: '#22c55e',
-  end: '#ef4444',
-  stop: '#8b5cf6',
-  stay: '#f59e0b',
+  hotels: '#15804b',
+  restaurants: '#d9622b',
+  attractions: '#2563a8',
+  destination: '#0d4f30',
+  start: '#1f9d5f',
+  end: '#c8322b',
+  stop: '#15804b',
+  stay: '#b86e00',
 };
 
 const NONE = []; // shared, so a map without markers or routes doesn't redraw on every render
@@ -40,7 +40,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
     if (!TOKEN || mapRef.current) return;
     const map = new mapboxgl.Map({
       container: containerRef.current,
-      style: 'mapbox://styles/mapbox/dark-v11',
+      style: 'mapbox://styles/mapbox/light-v11',
       center: center ? [center.lng, center.lat] : [78.9629, 20.5937], // default: India
       zoom: center ? zoom : 3.5,
     });
@@ -69,7 +69,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
       const popup = new mapboxgl.Popup({ offset: 20 }).setHTML(
         `<strong>${escapeHtml(m.title)}</strong>${m.subtitle ? `<br/><span style="opacity:.7;font-size:12px">${escapeHtml(m.subtitle)}</span>` : ''}`,
       );
-      const color = MARKER_COLORS[m.category] || '#a855f7';
+      const color = MARKER_COLORS[m.category] || '#15804b';
       return new mapboxgl.Marker(m.label ? { element: numberedPin(m.label, color) } : { color })
         .setLngLat([m.lng, m.lat])
         .setPopup(popup)
@@ -102,7 +102,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
           source: id,
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': selected ? '#a855f7' : '#64748b',
+            'line-color': selected ? '#15804b' : '#8aa196',
             'line-width': selected ? 6 : 4,
             'line-opacity': selected ? 0.95 : 0.6,
           },
@@ -123,8 +123,8 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
 
   if (!TOKEN) {
     return (
-      <div className={`grid place-items-center rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-400 ${className}`}>
-        Add <code className="mx-1 text-violet-300">VITE_MAPBOX_KEY</code> to frontend/.env to see the map.
+      <div className={`grid place-items-center rounded-2xl border border-dashed border-line-strong bg-mist p-6 text-center text-sm text-muted ${className}`}>
+        <p>Add <code className="text-leaf-700">VITE_MAPBOX_KEY</code> to frontend/.env to see the map.</p>
       </div>
     );
   }

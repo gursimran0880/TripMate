@@ -22,16 +22,16 @@ export default function PhotoDiary() {
     for (const p of photos.data || []) (byTrip[p.trip_id || 'none'] ||= []).push(p);
     const newestFirst = [...(trips.data || [])].sort((a, b) => b.start_date.localeCompare(a.start_date));
     return [
-      { key: 'none', photos: byTrip.none, header: <h2 className="mb-3 font-semibold text-white">Unsorted <span className="text-sm font-normal text-slate-400">· {byTrip.none?.length}</span></h2> },
+      { key: 'none', photos: byTrip.none, header: <h2 className="mb-3 font-semibold text-ink">Unsorted <span className="text-sm font-normal text-muted">· {byTrip.none?.length}</span></h2> },
       ...newestFirst.map((t) => ({
         key: t.id,
         photos: byTrip[t.id],
         header: (
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="min-w-0 truncate font-semibold text-white">
-              {t.destination} <span className="text-sm font-normal text-slate-400">· {formatDate(t.start_date)} · {byTrip[t.id]?.length}</span>
+            <h2 className="min-w-0 truncate font-semibold text-ink">
+              {t.destination} <span className="text-sm font-normal text-muted">· {formatDate(t.start_date)} · {byTrip[t.id]?.length}</span>
             </h2>
-            <Link to={`/trips/${t.id}?tab=photos`} className="shrink-0 text-sm text-violet-300 hover:underline">Open trip</Link>
+            <Link to={`/trips/${t.id}?tab=photos`} className="shrink-0 text-sm text-leaf-700 hover:underline">Open trip</Link>
           </div>
         ),
       })),

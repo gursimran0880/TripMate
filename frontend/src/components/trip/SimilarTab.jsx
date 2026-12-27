@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { useAsync } from '../../hooks/useAsync';
 import { placeService, tripService } from '../../services/tripService';
-import GlassCard from '../GlassCard';
+import Card from '../Card';
 import { DemoNote } from '../HotelCard';
 import { Skeleton } from '../Loader';
 import { RecommendationList } from '../Recommendations';
@@ -21,10 +21,10 @@ export default function SimilarTab({ trip }) {
   if (loading) return <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}</div>;
   if (!data) return <button onClick={() => reload()} className="btn-ghost">Try again</button>;
   return (
-    <GlassCard>
-      <h2 className="mb-3 font-semibold text-white">If you like {trip.destination}</h2>
+    <Card>
+      <h2 className="mb-3 font-semibold text-ink">If you like {trip.destination}</h2>
       {data.demo && <DemoNote>These are sample ideas, because the server has no Gemini key.</DemoNote>}
       <RecommendationList items={data.recommendations} onSave={save} />
-    </GlassCard>
+    </Card>
   );
 }

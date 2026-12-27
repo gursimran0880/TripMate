@@ -27,13 +27,13 @@ export default function HotelsTab({ trip, onPatch }) {
   return (
     <>
       {data.demo && <DemoNote>These are sample hotels, because the server has no Mapbox key.</DemoNote>}
-      {trip.stay && <p className="mb-4 text-sm text-slate-300">Staying at <span className="font-semibold text-white">{trip.stay.name}</span></p>}
+      {trip.stay && <p className="mb-4 text-sm text-body">Staying at <span className="font-semibold text-ink">{trip.stay.name}</span></p>}
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <MapView
           center={focus ? { lng: focus.lng, lat: focus.lat } : data.center}
           zoom={focus ? 15 : 12}
           markers={markers}
-          className="h-[35dvh] xl:sticky xl:top-24 xl:order-2 xl:h-[calc(100dvh-12rem)]"
+          className="h-[35dvh] xl:sticky xl:top-8 xl:order-2 xl:h-[calc(100dvh-12rem)]"
         />
         <div className="grid h-fit gap-4 sm:grid-cols-2">
           {data.hotels.map((h) => (

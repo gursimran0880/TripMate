@@ -1,15 +1,14 @@
 import { Plane } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export default function Logo({ to = '/' }) {
+// `light` is for dark green backgrounds.
+export default function Logo({ to = '/', light = false }) {
   return (
-    <Link to={to} className="flex items-center gap-2 font-display text-lg font-bold text-white">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 neon-glow">
-        <Plane className="h-4 w-4 -rotate-45" />
+    <Link to={to} className={`flex items-center gap-2.5 font-display text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-ink'}`}>
+      <span className={`grid h-9 w-9 place-items-center rounded-xl ${light ? 'bg-white text-leaf-700' : 'bg-leaf-600 text-white'}`}>
+        <Plane className="h-4.5 w-4.5 -rotate-45" />
       </span>
-      <span>
-        Trip<span className="text-gradient">Mate</span>
-      </span>
+      TripMate
     </Link>
   );
 }

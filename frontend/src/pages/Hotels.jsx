@@ -2,7 +2,7 @@ import { BedDouble } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import EmptyState from '../components/EmptyState';
-import GlassCard from '../components/GlassCard';
+import Card from '../components/Card';
 import HotelCard, { DemoNote } from '../components/HotelCard';
 import { Skeleton } from '../components/Loader';
 import MapView from '../components/MapView';
@@ -46,10 +46,10 @@ export default function Hotels() {
     <>
       <PageHeader icon={BedDouble} title="Hotel Suggestions" subtitle="Hotels near any destination, closest first. Open Prices for live rates." />
 
-      <GlassCard className="mb-6">
+      <Card className="mb-6">
         <p className="label">Destination</p>
         <PlaceSearch onSelect={search} />
-      </GlassCard>
+      </Card>
 
       {data?.demo && <DemoNote>These are sample hotels, because the server has no Mapbox key.</DemoNote>}
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
@@ -70,7 +70,7 @@ export default function Hotels() {
           center={focus ? { lng: focus.lng, lat: focus.lat } : data?.center}
           zoom={focus ? 15 : 12}
           markers={markers}
-          className="h-[50dvh] xl:sticky xl:top-24 xl:h-[calc(100dvh-8rem)]"
+          className="h-[50dvh] xl:sticky xl:top-8 xl:h-[calc(100dvh-4rem)]"
         />
       </div>
     </>

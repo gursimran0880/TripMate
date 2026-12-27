@@ -17,8 +17,8 @@ export function GoogleButton() {
   };
   return (
     <>
-      <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
-        <span className="h-px flex-1 bg-white/10" /> OR <span className="h-px flex-1 bg-white/10" />
+      <div className="my-5 flex items-center gap-3 text-xs text-muted">
+        <span className="h-px flex-1 bg-leaf-50" /> OR <span className="h-px flex-1 bg-leaf-50" />
       </div>
       <button type="button" onClick={handle} className="btn-ghost w-full">
         <svg className="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
@@ -64,7 +64,7 @@ export default function Signup() {
     <div>
       <label className="label" htmlFor={key}>{label}</label>
       <div className="relative">
-        <Icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <Icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input id={key} type={type} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}
           className="input pl-10" {...extra} />
       </div>
@@ -80,8 +80,8 @@ export default function Signup() {
         <button disabled={loading} className="btn-primary w-full">{loading ? 'Creating account...' : 'Sign up'}</button>
       </form>
       <GoogleButton />
-      <p className="mt-6 text-center text-sm text-slate-400">
-        Already have an account? <Link to="/login" className="font-medium text-violet-300 hover:underline">Log in</Link>
+      <p className="mt-6 text-center text-sm text-muted">
+        Already have an account? <Link to="/login" className="font-medium text-leaf-700 hover:underline">Log in</Link>
       </p>
     </AuthLayout>
   );

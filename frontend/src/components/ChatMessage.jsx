@@ -13,21 +13,21 @@ export default function ChatMessage({ role, content, onSpeak }) {
     >
       <span
         className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${
-          isUser ? 'bg-indigo-600/40' : 'bg-gradient-to-br from-violet-600 to-fuchsia-600'
+          isUser ? 'bg-leaf-100 text-leaf-800' : 'bg-leaf-600 text-white'
         }`}
       >
         {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
       </span>
       <div
-        className={`group relative max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-          isUser ? 'rounded-tr-sm bg-indigo-600/80 text-white' : 'rounded-tl-sm bg-white/5 text-slate-200'
+        className={`group relative max-w-[calc(100%-4.75rem)] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+          isUser ? 'rounded-tr-sm bg-leaf-600 text-white' : 'rounded-tl-sm bg-mist text-ink'
         }`}
       >
         {isUser ? <p className="whitespace-pre-wrap">{content}</p> : <div className="prose-chat"><Markdown>{content}</Markdown></div>}
         {!isUser && onSpeak && (
           <button
             onClick={() => onSpeak(content)}
-            className="absolute -right-8 top-1 rounded-md p-1 text-slate-500 transition hover:text-white lg:opacity-0 lg:group-hover:opacity-100"
+            className="absolute -right-8 top-1 rounded-md p-1 text-muted transition hover:text-ink lg:opacity-0 lg:group-hover:opacity-100"
             title="Read aloud"
             aria-label="Read aloud"
           >
@@ -43,14 +43,14 @@ export default function ChatMessage({ role, content, onSpeak }) {
 export function TypingIndicator() {
   return (
     <div className="flex gap-3">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-leaf-600 text-white">
         <Bot className="h-4 w-4" />
       </span>
-      <div className="flex items-center gap-1 rounded-2xl bg-white/5 px-4 py-3">
+      <div className="flex items-center gap-1 rounded-2xl bg-mist px-4 py-3">
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}
-            className="h-1.5 w-1.5 rounded-full bg-violet-300"
+            className="h-1.5 w-1.5 rounded-full bg-leaf-500"
             animate={{ y: [0, -4, 0] }}
             transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }}
           />

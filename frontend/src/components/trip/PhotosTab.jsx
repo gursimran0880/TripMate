@@ -23,7 +23,7 @@ export default function PhotosTab({ trip }) {
       .map((day) => ({
         key: day || 'undated',
         photos: byDay[day],
-        header: <h3 className="mb-3 text-sm font-semibold text-white">{day ? formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'}</h3>,
+        header: <h3 className="mb-3 text-sm font-semibold text-ink">{day ? formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date'}</h3>,
       }));
   }, [here]);
 
