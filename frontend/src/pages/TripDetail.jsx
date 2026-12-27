@@ -2,8 +2,10 @@ import { ArrowLeft, BedDouble, Camera, CloudSun, Compass, ListChecks, Map, Penci
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import ErrorState from '../components/ErrorState';
 import ExpenseCalculator from '../components/ExpenseCalculator';
 import Loader from '../components/Loader';
+import PlaceSearch from '../components/PlaceSearch';
 import TravelChecklist from '../components/TravelChecklist';
 import TripBanner from '../components/TripBanner';
 import HotelsTab from '../components/trip/HotelsTab';
@@ -28,9 +30,10 @@ const TABS = [
 
 export default function TripDetail() {
   const { id } = useParams();
-  const { data: trip, setData, loading } = useAsync(() => tripService.get(id), [id]);
+  const { data: trip, setData, loading, error, reload } = useAsync(() => tripService.get(id), [id]);
 
   if (loading) return <Loader />;
+  if (error && ![400, 404].includes(error.status)) return <ErrorState message={error.message} onRetry={reload} />;
   if (!trip) return <p className="text-muted">Trip not found. <Link to="/trips" className="text-leaf-700 underline">See all trips</Link></p>;
   return <Trip key={trip.id} trip={trip} setTrip={setData} />;
 }
@@ -131,7 +134,10 @@ function EditTrip({ trip, onSaved }) {
   );
   return (
     <form onSubmit={save} className="card mb-6 grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-3">
-      {field('destination', 'Destination', { required: true, minLength: 2 })}
+      <div>
+        <label className="label" htmlFor="edit-destination">Destination</label>
+        <PlaceSearch id="edit-destination" required minLength={2} maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => setForm((f) => ({ ...f, destination }))} />
+      </div>
       {field('start_date', 'Start', { type: 'date', required: true })}
       {field('end_date', 'End', { type: 'date', required: true, min: form.start_date })}
       {field('budget', 'Budget', { type: 'number', min: 0 })}

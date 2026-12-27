@@ -15,6 +15,7 @@ export default function Chatbot() {
   const open = (id) => setParams(id ? { c: id } : {});
 
   const remove = async (id) => {
+    if (!confirm('Delete this conversation?')) return;
     try {
       await chatService.remove(id);
       if (id === conversationId) open(null);

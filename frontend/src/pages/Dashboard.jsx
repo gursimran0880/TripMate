@@ -2,6 +2,7 @@ import { BedDouble, Camera, CloudSun, Map, MapPin, MessageSquareText, Plane, Spa
 import { Link } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
 import Card from '../components/Card';
+import ErrorState from '../components/ErrorState';
 import ItineraryCard from '../components/ItineraryCard';
 import { Skeleton } from '../components/Loader';
 import PageHeader from '../components/PageHeader';
@@ -60,7 +61,7 @@ function Stat({ label, value, to }) {
 }
 
 export default function Dashboard() {
-  const user = useAuthStore((st) => st.user);
+  const { user, profile } = useAuthStore();
   // Each section loads independently so one slow API doesn't block the rest.
   const trips = useAsync(async () => (await tripService.list()).filter((t) => ['upcoming', 'ongoing'].includes(tripPhase(t))), []);
   const itineraries = useAsync(() => itineraryService.list(), []);
@@ -79,12 +80,14 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader
-        title={`Hello, ${displayName(user).split(' ')[0]}`}
+        title={`Hello, ${displayName(user, profile).split(' ')[0]}`}
         actions={<Link to="/planner" className="btn-primary"><Sparkles className="h-4 w-4" /> New plan</Link>}
       />
 
       {trips.loading ? (
         <Skeleton className="h-64 rounded-3xl" />
+      ) : trips.error ? (
+        <ErrorState message={trips.error.message} onRetry={trips.reload} />
       ) : nextTrip ? (
         <NextTrip trip={nextTrip} />
       ) : (
@@ -113,10 +116,12 @@ export default function Dashboard() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold">Saved itineraries</h2>
-              <Link to="/trips" className="text-sm text-leaf-700 hover:underline">View all</Link>
+              <Link to="/trips?tab=itineraries" className="text-sm text-leaf-700 hover:underline">View all</Link>
             </div>
             {itineraries.loading ? (
               <div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-36" /><Skeleton className="h-36" /></div>
+            ) : itineraries.error ? (
+              <ErrorState message={itineraries.error.message} onRetry={itineraries.reload} />
             ) : itineraries.data?.length ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {itineraries.data.slice(0, 4).map((it, i) => <ItineraryCard key={it.id} itinerary={it} index={i} />)}
@@ -138,7 +143,7 @@ export default function Dashboard() {
             ) : weather.loading ? (
               <Skeleton className="h-36" />
             ) : (
-              <EmptyState title="Weather unavailable" message="Add OPENWEATHER_API_KEY to the backend." />
+              <EmptyState title="Weather unavailable" message="Try again in a few minutes." />
             )}
           </section>
 

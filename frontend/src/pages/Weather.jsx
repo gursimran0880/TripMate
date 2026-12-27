@@ -1,6 +1,7 @@
 import { CloudSun, LocateFixed } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import ErrorState from '../components/ErrorState';
 import { Skeleton } from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
@@ -11,7 +12,7 @@ import { weatherService } from '../services/weatherService';
 
 export default function Weather() {
   const [query, setQuery] = useState({ city: 'Paris' });
-  const { data, loading } = useAsync(() => weatherService.get(query), [query]);
+  const { data, loading, error, reload } = useAsync(() => weatherService.get(query), [query]);
 
   const useMyLocation = () => {
     navigator.geolocation?.getCurrentPosition(
@@ -31,7 +32,9 @@ export default function Weather() {
         <button onClick={useMyLocation} className="btn-ghost"><LocateFixed className="h-4 w-4" /> Use my location</button>
       </div>
 
-      {loading || !data ? (
+      {error && !loading ? (
+        <ErrorState message={error.message} onRetry={reload} />
+      ) : loading || !data ? (
         <div className="space-y-4">
           <Skeleton className="h-64" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-44" />)}</div>

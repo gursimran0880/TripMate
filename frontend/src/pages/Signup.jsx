@@ -1,13 +1,21 @@
-import { Lock, Mail, User } from 'lucide-react';
-import { useState } from 'react';
+import { Mail, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
 import { useAuthStore } from '../store/authStore';
 
 // "Continue with Google" (optional; enable Google in Supabase -> Authentication -> Providers).
 export function GoogleButton() {
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
+
+  // Google sends people back here with the reason in the address when it refuses a login
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.hash.slice(1) || window.location.search).get('error_description');
+    if (reason) toast.error(reason, { id: 'google-login' });
+  }, []);
+
   const handle = async () => {
     try {
       await signInWithGoogle(); // redirects to Google, then back to /dashboard
@@ -76,7 +84,7 @@ export default function Signup() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {field('fullName', 'Full name', 'text', User, { placeholder: 'Alex Traveller', autoComplete: 'name' })}
         {field('email', 'Email', 'email', Mail, { placeholder: 'you@example.com', autoComplete: 'email' })}
-        {field('password', 'Password', 'password', Lock, { placeholder: 'At least 6 characters', autoComplete: 'new-password' })}
+        <PasswordInput id="password" label="Password" minLength={6} placeholder="At least 6 characters" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <button disabled={loading} className="btn-primary w-full">{loading ? 'Creating account...' : 'Sign up'}</button>
       </form>
       <GoogleButton />
