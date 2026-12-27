@@ -1,8 +1,9 @@
-import { LogOut, User } from 'lucide-react';
+import { KeyRound, LogOut, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Card from '../components/Card';
+import ErrorState from '../components/ErrorState';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import { Avatar } from '../components/UserMenu';
@@ -12,9 +13,9 @@ import { extrasService } from '../services/extrasService';
 import { useAuthStore } from '../store/authStore';
 
 export default function Profile() {
-  const { user, signOut } = useAuthStore();
+  const { user, signOut, setProfile } = useAuthStore();
   const navigate = useNavigate();
-  const { data, loading } = useAsync(() => extrasService.profile(), []);
+  const { data, loading, error, reload } = useAsync(() => extrasService.profile(), []);
   const [form, setForm] = useState({ full_name: '', home_currency: 'USD', travel_style: '' });
   const [saving, setSaving] = useState(false);
 
@@ -35,7 +36,7 @@ export default function Profile() {
     try {
       // Don't send an empty travel_style (the API only accepts the 5 known styles)
       const { travel_style, ...rest } = form;
-      await extrasService.updateProfile(travel_style ? form : rest);
+      setProfile(await extrasService.updateProfile(travel_style ? form : rest));
       toast.success('Profile updated');
     } catch (err) {
       toast.error(err.message);
@@ -45,6 +46,9 @@ export default function Profile() {
   };
 
   if (loading) return <Loader />;
+  if (error) return <ErrorState message={error.message} onRetry={reload} />;
+
+  const hasPassword = user?.app_metadata?.providers?.includes('email') ?? user?.app_metadata?.provider === 'email';
 
   return (
     <>
@@ -55,12 +59,13 @@ export default function Profile() {
           <p className="mt-4 font-semibold text-ink">{form.full_name || 'Traveller'}</p>
           <p className="text-sm text-muted">{user?.email}</p>
           <p className="mt-1 text-xs text-muted">Signed in with {user?.app_metadata?.provider || 'email'}</p>
+          {hasPassword && <Link to="/reset-password" className="btn-ghost mt-6 w-full"><KeyRound className="h-4 w-4" /> Change password</Link>}
           <button
             onClick={async () => {
               await signOut();
               navigate('/');
             }}
-            className="btn-ghost mt-6 w-full text-red-700"
+            className={`btn-ghost w-full text-red-700 ${hasPassword ? 'mt-2' : 'mt-6'}`}
           >
             <LogOut className="h-4 w-4" /> Log out
           </button>
@@ -70,7 +75,7 @@ export default function Profile() {
           <form onSubmit={save} className="space-y-4">
             <div>
               <label className="label" htmlFor="name">Full name</label>
-              <input id="name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="input" />
+              <input id="name" required maxLength={100} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="input" />
             </div>
             <div>
               <label className="label" htmlFor="cur">Home currency</label>

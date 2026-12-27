@@ -1,8 +1,9 @@
-import { Lock, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
 import { useAuthStore } from '../store/authStore';
 import { GoogleButton } from './Signup';
 
@@ -39,12 +40,8 @@ export default function Login() {
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="password">Password</label>
-          <div className="relative">
-            <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input id="password" type="password" required autoComplete="current-password" value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })} className="input pl-10" placeholder="••••••••" />
-          </div>
+          <PasswordInput id="password" label="Password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <p className="mt-2 text-right text-sm"><Link to="/forgot-password" className="font-medium text-leaf-700 hover:underline">Forgot password?</Link></p>
         </div>
         <button disabled={loading} className="btn-primary w-full">{loading ? 'Logging in...' : 'Log in'}</button>
       </form>

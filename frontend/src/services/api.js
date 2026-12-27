@@ -18,11 +18,16 @@ api.interceptors.request.use(async (config) => {
 // After each response: turn errors into a readable message for toasts.
 api.interceptors.response.use(
   (res) => res,
-  (error) => {
+  async (error) => {
+    // An expired session: get a new one and try again. If that fails, Supabase logs the user out.
+    if (error.response?.status === 401 && !error.config.retried) {
+      const { data } = await supabase.auth.refreshSession();
+      if (data.session) return api({ ...error.config, retried: true });
+    }
     const message =
       error.response?.data?.details?.[0]?.message ||
       error.response?.data?.error ||
       (error.code === 'ECONNABORTED' ? 'Request timed out' : 'Network error: is the backend running?');
-    return Promise.reject(new Error(message));
+    return Promise.reject(Object.assign(new Error(message), { status: error.response?.status }));
   },
 );

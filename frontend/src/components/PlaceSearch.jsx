@@ -18,21 +18,41 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
   const isField = value !== undefined;
   const query = isField ? value : text;
   const [results, setResults] = useState([]);
+  const [status, setStatus] = useState('idle'); // idle | searching | done | failed
+  const [failure, setFailure] = useState('');
   const [open, setOpen] = useState(false); // opens on typing, so a filled-in field stays quiet
   const [active, setActive] = useState(-1); // suggestion picked with the arrow keys
   const debounced = useDebounce(query, 300);
   const listId = useId();
   const showList = open && results.length > 0;
+  const message = {
+    searching: 'Searching...',
+    done: isField ? 'No matching place. You can still use what you typed.' : 'No matching place found.',
+    failed: `Suggestions aren't available: ${failure}.${isField ? ' You can still type a place.' : ''}`,
+  }[status];
 
   useEffect(() => {
     if (!open) return;
     setActive(-1);
-    if (debounced.trim().length < 2) return setResults([]);
+    if (debounced.trim().length < 2) {
+      setResults([]);
+      setStatus('idle');
+      return;
+    }
     let cancelled = false;
+    const finish = (list, nextStatus) => {
+      if (cancelled) return;
+      setResults(list);
+      setStatus(nextStatus);
+    };
+    setStatus('searching');
     mapService
       .search(debounced, { destinationsOnly })
-      .then((r) => !cancelled && setResults(r))
-      .catch(() => !cancelled && setResults([]));
+      .then((list) => finish(list, 'done'))
+      .catch((err) => {
+        setFailure(err.message);
+        finish([], 'failed');
+      });
     return () => {
       cancelled = true; // ignore stale responses if the user keeps typing
     };
@@ -112,6 +132,9 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
           </motion.ul>
         )}
       </AnimatePresence>
+      {open && !showList && message && (
+        <p role="status" className="card absolute z-30 mt-2 w-full rounded-xl px-4 py-3 text-sm text-muted shadow-lg shadow-leaf-900/10">{message}</p>
+      )}
     </div>
   );
 }

@@ -32,6 +32,7 @@ export default function MapExplorer() {
   const [profile, setProfile] = useState('driving-traffic');
   const [routes, setRoutes] = useState([]);
   const [selectedRoute, setSelectedRoute] = useState(0);
+  const [routing, setRouting] = useState(false);
   const [step, setStep] = useState(0); // current navigation step
   const [pickMode, setPickMode] = useState(null); // 'from' | 'to' | null
 
@@ -71,6 +72,7 @@ export default function MapExplorer() {
 
   const getRoutes = async () => {
     if (!from || !to) return toast.error('Choose a start and end point');
+    setRouting(true);
     try {
       const result = await mapService.directions(from, to, profile);
       setRoutes(result);
@@ -78,6 +80,8 @@ export default function MapExplorer() {
       setStep(0);
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setRouting(false);
     }
   };
 
@@ -158,7 +162,7 @@ export default function MapExplorer() {
                 </button>
               ))}
             </div>
-            <button onClick={getRoutes} className="btn-primary mt-3 w-full"><Navigation className="h-4 w-4" /> Get routes</button>
+            <button onClick={getRoutes} disabled={routing} className="btn-primary mt-3 w-full"><Navigation className="h-4 w-4" /> {routing ? 'Finding routes...' : 'Get routes'}</button>
 
             {routes.length > 0 && (
               <div className="mt-4 space-y-2">

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import PhotoAlbum from '../components/PhotoAlbum';
@@ -64,6 +65,8 @@ export default function PhotoDiary() {
       />
       {(photos.loading && !photos.data) || trips.loading ? (
         <Loader />
+      ) : photos.error ? (
+        <ErrorState message={photos.error.message} onRetry={photos.reload} />
       ) : photos.data?.length ? (
         <PhotoAlbum photos={photos.data} setPhotos={photos.setData} groups={groups} trips={trips.data || []} />
       ) : (

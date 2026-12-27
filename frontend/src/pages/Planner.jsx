@@ -1,35 +1,34 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarPlus, Map, Save, Sparkles, Wand2 } from 'lucide-react';
+import { Map, RotateCcw, Save, Sparkles, Wand2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import AddToTrips from '../components/AddToTrips';
 import Card from '../components/Card';
 import { ItineraryDetail } from '../components/ItineraryCard';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
-import { CURRENCIES, DEFAULT_CHECKLIST, TRAVEL_STYLES } from '../data/sample';
-import { addDays, tripLength } from '../lib/dates';
-import { uid } from '../lib/format';
+import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
+import { tripLength } from '../lib/dates';
 import { itineraryService } from '../services/itineraryService';
 import { tripService } from '../services/tripService';
+import { useAuthStore, useHomeCurrency } from '../store/authStore';
+
+const EMPTY_FORM = { destination: '', days: 3, budget: '', currency: '', travelStyle: '', travelers: 1, interests: '' };
 
 export default function Planner() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const tripId = params.get('trip'); // set when planning for a trip that already exists
-  const [form, setForm] = useState({
-    destination: params.get('destination') || '',
-    days: 3,
-    budget: 800,
-    currency: 'USD',
-    travelStyle: 'Adventure',
-    travelers: 1,
-    interests: '',
-  });
+  const homeCurrency = useHomeCurrency();
+  const homeStyle = useAuthStore((s) => s.profile?.travel_style) || 'Adventure';
+  const [choices, setForm] = useState({ ...EMPTY_FORM, destination: params.get('destination') || '' });
+  // Until something else is picked, use the currency and style from the profile
+  const form = { ...choices, currency: choices.currency || homeCurrency, travelStyle: choices.travelStyle || homeStyle };
   const [plan, setPlan] = useState(null);
-  const [savedId, setSavedId] = useState(null);
-  const [startDate, setStartDate] = useState('');
+  const [planned, setPlanned] = useState(null); // what the plan was made from, as the form can change afterwards
+  const [saved, setSaved] = useState(null);
   const [status, setStatus] = useState('idle'); // idle | generating | saving
 
   useEffect(() => {
@@ -48,13 +47,15 @@ export default function Planner() {
       .catch((err) => toast.error(err.message));
   }, [tripId]);
 
-  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const update = (key) => (e) => set(key, e.target.value);
 
   const generate = async (e) => {
     e.preventDefault();
     setStatus('generating');
     setPlan(null);
-    setSavedId(null);
+    setSaved(null);
+    setPlanned(form);
     try {
       const { plan: result, demo } = await itineraryService.generate(form);
       setPlan(result);
@@ -69,13 +70,14 @@ export default function Planner() {
   const save = async () => {
     setStatus('saving');
     try {
-      const saved = await itineraryService.save(form, plan);
+      const itinerary = await itineraryService.save(planned, plan);
       if (tripId) {
-        await tripService.update(tripId, { itinerary_id: saved.id });
+        await tripService.update(tripId, { itinerary_id: itinerary.id });
         toast.success('Plan added to your trip');
         return navigate(`/trips/${tripId}`);
       }
-      setSavedId(saved.id);
+      setSaved(itinerary);
+      setForm(EMPTY_FORM); // ready for the next trip
       toast.success('Itinerary saved');
     } catch (err) {
       toast.error(err.message);
@@ -84,24 +86,14 @@ export default function Planner() {
     }
   };
 
-  // Turn the saved itinerary into a dated trip on the "Saved Trips" page.
-  const addToTrips = async () => {
-    if (!startDate) return toast.error('Pick a start date first');
-    try {
-      const trip = await tripService.create({
-        destination: form.destination,
-        start_date: startDate,
-        end_date: addDays(startDate, Number(form.days) - 1),
-        itinerary_id: savedId,
-        budget: Number(form.budget),
-        currency: form.currency,
-        checklist: DEFAULT_CHECKLIST.map((text) => ({ id: uid(), text, done: false })),
-      });
-      toast.success('Trip added!');
-      navigate(`/trips/${trip.id}`);
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // Clears the form and the plan
+  const startOver = () => {
+    if (plan && !saved && !confirm('Start a new plan? This one is not saved.')) return;
+    setForm(EMPTY_FORM);
+    setPlan(null);
+    setSaved(null);
+    if (params.size) navigate('/planner', { replace: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -114,7 +106,7 @@ export default function Planner() {
           <form onSubmit={generate} className="space-y-4">
             <div>
               <label className="label" htmlFor="destination">Destination</label>
-              <PlaceSearch id="destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => setForm((f) => ({ ...f, destination }))} placeholder="e.g. Lisbon, Portugal" />
+              <PlaceSearch id="destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => set('destination', destination)} placeholder="e.g. Lisbon, Portugal" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -123,13 +115,13 @@ export default function Planner() {
               </div>
               <div>
                 <label className="label" htmlFor="travelers">Travellers</label>
-                <input id="travelers" type="number" min="1" max="20" value={form.travelers} onChange={update('travelers')} className="input" />
+                <input id="travelers" type="number" min="1" max="20" required value={form.travelers} onChange={update('travelers')} className="input" />
               </div>
             </div>
             <div className="grid grid-cols-[1fr_100px] gap-3">
               <div>
                 <label className="label" htmlFor="budget">Total budget</label>
-                <input id="budget" type="number" min="1" required value={form.budget} onChange={update('budget')} className="input" />
+                <input id="budget" type="number" min="1" step="any" required placeholder="e.g. 20000" value={form.budget} onChange={update('budget')} className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="currency">Currency</label>
@@ -146,7 +138,7 @@ export default function Planner() {
                   <button
                     type="button"
                     key={s.value}
-                    onClick={() => setForm({ ...form, travelStyle: s.value })}
+                    onClick={() => set('travelStyle', s.value)}
                     className={`rounded-xl border p-2.5 text-left text-sm transition ${
                       form.travelStyle === s.value ? 'picked border-leaf-600 bg-leaf-50 text-leaf-800' : 'border-line bg-mist text-body hover:bg-leaf-50'
                     }`}
@@ -160,7 +152,7 @@ export default function Planner() {
 
             <div>
               <label className="label" htmlFor="interests">Interests (optional)</label>
-              <input id="interests" value={form.interests} onChange={update('interests')} placeholder="street food, museums, hiking..." className="input" />
+              <input id="interests" maxLength={300} value={form.interests} onChange={update('interests')} placeholder="street food, museums, hiking..." className="input" />
             </div>
 
             <button disabled={status === 'generating'} className="btn-primary w-full py-3">
@@ -174,7 +166,7 @@ export default function Planner() {
           <AnimatePresence mode="wait">
             {status === 'generating' && (
               <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card rounded-2xl">
-                <Loader label="Gemini is crafting your perfect trip... (10-20s)" />
+                <Loader label="Building your trip. This usually takes 15 to 40 seconds." />
               </motion.div>
             )}
             {!plan && status !== 'generating' && (
@@ -189,17 +181,17 @@ export default function Planner() {
             {plan && (
               <motion.div key="plan" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <div className="card mb-4 flex flex-wrap items-center gap-3 rounded-2xl p-4">
-                  {!savedId ? (
+                  {!saved ? (
                     <button onClick={save} disabled={status === 'saving'} className="btn-primary">
                       <Save className="h-4 w-4" /> {status === 'saving' ? 'Saving...' : tripId ? 'Add to my trip' : 'Save itinerary'}
                     </button>
                   ) : (
                     <>
                       <span className="text-sm text-leaf-700">✓ Saved</span>
-                      <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input w-auto" aria-label="Trip start date" />
-                      <button onClick={addToTrips} className="btn-ghost"><CalendarPlus className="h-4 w-4" /> Add to my trips</button>
+                      <AddToTrips itinerary={saved} />
                     </>
                   )}
+                  <button onClick={startOver} className="btn-ghost"><RotateCcw className="h-4 w-4" /> Plan another trip</button>
                 </div>
                 <ItineraryDetail plan={plan} />
               </motion.div>

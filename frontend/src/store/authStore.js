@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
+import { extrasService } from '../services/extrasService';
 
 // Global auth state with Zustand. Any component can do:
 //   const user = useAuthStore((s) => s.user);
 export const useAuthStore = create((set) => ({
   user: null,
   session: null,
+  profile: null, // the row in our users table: name, home currency, travel style
   loading: true, // true until we know whether a session exists
 
   // Called once on app start: read the stored session and listen for changes.
@@ -14,9 +16,19 @@ export const useAuthStore = create((set) => ({
     set({ session: data.session, user: data.session?.user ?? null, loading: false });
 
     supabase.auth.onAuthStateChange((_event, session) => {
-      set({ session, user: session?.user ?? null });
+      set({ session, user: session?.user ?? null, ...(!session && { profile: null }) });
     });
   },
+
+  // Not critical: without it, the app falls back to the sign-in name and USD.
+  loadProfile: async () => {
+    try {
+      set({ profile: (await extrasService.profile()).profile });
+    } catch (err) {
+      console.warn('Could not load the profile:', err.message);
+    }
+  },
+  setProfile: (profile) => set({ profile }),
 
   signUp: async ({ email, password, fullName }) => {
     const { data, error } = await supabase.auth.signUp({
@@ -41,8 +53,21 @@ export const useAuthStore = create((set) => ({
     if (error) throw error;
   },
 
+  sendPasswordReset: async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    if (error) throw error;
+  },
+
+  updatePassword: async (password) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+  },
+
   signOut: async () => {
     await supabase.auth.signOut();
-    set({ user: null, session: null });
+    set({ user: null, session: null, profile: null });
   },
 }));
+
+// The currency new trips, plans and tools start with.
+export const useHomeCurrency = () => useAuthStore((s) => s.profile?.home_currency) || 'USD';

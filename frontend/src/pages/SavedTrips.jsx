@@ -4,6 +4,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import Card from '../components/Card';
 import ItineraryCard from '../components/ItineraryCard';
 import Loader from '../components/Loader';
@@ -15,6 +16,7 @@ import { useAsync } from '../hooks/useAsync';
 import { uid } from '../lib/format';
 import { itineraryService } from '../services/itineraryService';
 import { placeService, tripService } from '../services/tripService';
+import { useHomeCurrency } from '../store/authStore';
 
 const TABS = [
   { key: 'trips', label: 'Trips', icon: Plane },
@@ -23,9 +25,13 @@ const TABS = [
 ];
 // ---------- New trip form ----------
 function NewTripForm({ onCreated }) {
-  const [form, setForm] = useState({ destination: '', start_date: '', end_date: '', budget: '', currency: 'USD' });
+  const homeCurrency = useHomeCurrency();
+  const [choices, setForm] = useState({ destination: '', start_date: '', end_date: '', budget: '', currency: '' });
+  const form = { ...choices, currency: choices.currency || homeCurrency };
+  const [saving, setSaving] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
+    setSaving(true);
     try {
       const item = await tripService.create({
         ...form,
@@ -37,6 +43,7 @@ function NewTripForm({ onCreated }) {
       toast.success('Trip created');
     } catch (err) {
       toast.error(err.message);
+      setSaving(false);
     }
   };
   return (
@@ -46,16 +53,20 @@ function NewTripForm({ onCreated }) {
           <label className="label" htmlFor="trip-destination">Destination</label>
           <PlaceSearch id="trip-destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => setForm((f) => ({ ...f, destination }))} placeholder="Tokyo, Japan" />
         </div>
-        <div><label className="label">Start</label><input required type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="input" /></div>
-        <div><label className="label">End</label><input required type="date" min={form.start_date} value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className="input" /></div>
-        <div><label className="label">Budget</label><input type="number" min="0" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="input" placeholder="1000" /></div>
+        <div>
+          <label className="label" htmlFor="trip-from">Start</label>
+          <input id="trip-from" required type="date" value={form.start_date} className="input"
+            onChange={({ target: { value } }) => setForm((f) => ({ ...f, start_date: value, end_date: f.end_date && f.end_date < value ? value : f.end_date }))} />
+        </div>
+        <div><label className="label" htmlFor="trip-to">End</label><input id="trip-to" required type="date" min={form.start_date} value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className="input" /></div>
+        <div><label className="label" htmlFor="trip-budget">Budget</label><input id="trip-budget" type="number" min="0" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="input" placeholder="1000" /></div>
         <div>
           <label className="label" htmlFor="trip-currency">Currency</label>
           <select id="trip-currency" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} className="input">
             {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
-        <button className="btn-primary"><Plus className="h-4 w-4" /> Add</button>
+        <button disabled={saving} className="btn-primary"><Plus className="h-4 w-4" /> {saving ? 'Adding...' : 'Add'}</button>
       </form>
     </Card>
   );
@@ -102,7 +113,7 @@ export default function SavedTrips() {
       {tab === 'trips' && (
         <>
           {showForm && <NewTripForm onCreated={(t) => navigate(`/trips/${t.id}`)} />}
-          {trips.loading ? <Loader /> : trips.data?.length ? (
+          {trips.loading ? <Loader /> : trips.error ? <ErrorState message={trips.error.message} onRetry={trips.reload} /> : trips.data?.length ? (
             <div className="grid gap-3 lg:grid-cols-2">
               {trips.data.map((t) => (
                 <TripCard
@@ -118,7 +129,7 @@ export default function SavedTrips() {
         </>
       )}
 
-      {tab === 'itineraries' && (itineraries.loading ? <Loader /> : itineraries.data?.length ? (
+      {tab === 'itineraries' && (itineraries.loading ? <Loader /> : itineraries.error ? <ErrorState message={itineraries.error.message} onRetry={itineraries.reload} /> : itineraries.data?.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {itineraries.data.map((it, i) => <ItineraryCard key={it.id} itinerary={it} index={i} onDelete={removeWith(itineraryService, itineraries, 'Itinerary')} />)}
         </div>
@@ -126,7 +137,7 @@ export default function SavedTrips() {
         <EmptyState icon={Sparkles} title="No saved itineraries" action={<Link to="/planner" className="btn-primary">Plan with AI</Link>} />
       ))}
 
-      {tab === 'places' && (places.loading ? <Loader /> : places.data?.length ? (
+      {tab === 'places' && (places.loading ? <Loader /> : places.error ? <ErrorState message={places.error.message} onRetry={places.reload} /> : places.data?.length ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {places.data.map((p, i) => (
             <Card key={p.id} delay={i * 0.03} className="flex items-start gap-3">
