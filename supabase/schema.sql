@@ -11,7 +11,7 @@ create table if not exists public.users (
   email         text unique,
   full_name     text,
   avatar_url    text,
-  home_currency char(3) default 'USD',
+  home_currency char(3) default 'INR',
   travel_style  text check (travel_style in ('Adventure','Luxury','Backpacking','Family','Solo')),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -64,7 +64,7 @@ create table if not exists public.itineraries (
   destination   text not null,
   days          int  not null check (days between 1 and 30),
   budget        numeric(12,2) not null,
-  currency      char(3) not null default 'USD',
+  currency      char(3) not null default 'INR',
   travel_style  text not null,
   travelers     int  not null default 1,
   plan          jsonb not null,
@@ -146,7 +146,10 @@ create policy "own trips" on public.trips
 -- 6. TripMate additions. Safe to run on an existing TravelAI database:
 --    re-running this whole file only adds what is missing.
 -- ---------------------------------------------------------------
-alter table public.trips add column if not exists currency char(3) not null default 'USD';
+alter table public.trips add column if not exists currency char(3) not null default 'INR';
+alter table public.users alter column home_currency set default 'INR';
+alter table public.itineraries alter column currency set default 'INR';
+alter table public.trips alter column currency set default 'INR';
 alter table public.trips add column if not exists stay jsonb;  -- {id, name, address, lat, lng}
 
 -- Photo diary: one row per photo; the image files are in the private "trip-photos" bucket.

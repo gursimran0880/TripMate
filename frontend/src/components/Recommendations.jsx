@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
 import { extrasService } from '../services/extrasService';
+import { formatMoney } from '../lib/format';
 import Card from './Card';
 import { Skeleton } from './Loader';
 
@@ -22,14 +23,14 @@ export default function Recommendations() {
       {loading && <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}</div>}
       {!loading && !data && <p className="text-sm text-muted">Bookmark a few destinations, then let AI suggest where to go next.</p>}
       {!loading && data && (
-        <RecommendationList items={data} />
+        <RecommendationList items={data.recommendations} currency={data.currency} />
       )}
     </Card>
   );
 }
 
 // Shared by the dashboard and each trip's "Similar" tab.
-export function RecommendationList({ items, onSave }) {
+export function RecommendationList({ items, currency, onSave }) {
   return (
     <ul className="space-y-2">
       {items.map((r) => (
@@ -42,7 +43,7 @@ export function RecommendationList({ items, onSave }) {
             </div>
           </div>
           <p className="mt-1 text-sm text-muted">{r.reason}</p>
-          <p className="mt-1 text-xs text-muted">Best time: {r.bestTimeToVisit} · ~${r.estimatedDailyBudgetUSD}/day</p>
+          <p className="mt-1 text-xs text-muted">Best time: {r.bestTimeToVisit} · about {formatMoney(r.dailyBudget, currency)} a day per person</p>
         </li>
       ))}
     </ul>

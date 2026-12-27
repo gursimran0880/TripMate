@@ -24,7 +24,7 @@ export default function SimilarTab({ trip }) {
     <Card>
       <h2 className="mb-3 font-semibold text-ink">If you like {trip.destination}</h2>
       {data.demo && <DemoNote>These are sample ideas, because the server has no Gemini key.</DemoNote>}
-      <RecommendationList items={data.recommendations} onSave={save} />
+      <RecommendationList items={data.recommendations} currency={data.currency} onSave={save} />
     </Card>
   );
 }

@@ -28,4 +28,4 @@ export const DEFAULT_CHECKLIST = [
 
 export const EXPENSE_CATEGORIES = ['Transport', 'Stay', 'Food', 'Activities', 'Shopping', 'Other'];
 
-export const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD', 'SGD', 'AED', 'THB'];
+export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'SGD', 'AED', 'THB'];

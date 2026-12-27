@@ -20,7 +20,7 @@ export const useAuthStore = create((set) => ({
     });
   },
 
-  // Not critical: without it, the app falls back to the sign-in name and USD.
+  // Not critical: without it, the app falls back to the sign-in name and INR.
   loadProfile: async () => {
     try {
       set({ profile: (await extrasService.profile()).profile });
@@ -70,4 +70,4 @@ export const useAuthStore = create((set) => ({
 }));
 
 // The currency new trips, plans and tools start with.
-export const useHomeCurrency = () => useAuthStore((s) => s.profile?.home_currency) || 'USD';
+export const useHomeCurrency = () => useAuthStore((s) => s.profile?.home_currency) || 'INR';

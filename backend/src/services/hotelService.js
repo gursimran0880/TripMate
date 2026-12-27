@@ -1,7 +1,8 @@
 import { env } from '../config/env.js';
 import { SAMPLE_HOTELS } from '../data/sampleData.js';
 import { distanceKm } from '../utils/geo.js';
-import { geocode, nearbyPlaces } from './mapboxService.js';
+import { placesAround } from './exploreService.js';
+import { geocode } from './mapboxService.js';
 
 // Real hotels near a place, from Mapbox. Mapbox has no prices, ratings or photos, so instead of
 // inventing them each hotel links to live prices (for the trip's dates) and to its reviews.
@@ -27,7 +28,7 @@ export async function findHotels({ destination, lat, lng, checkin, checkout }) {
     if (!place) return { center: null, hotels: [] };
     center = { lat: place.lat, lng: place.lng };
   }
-  const found = demo ? SAMPLE_HOTELS : await nearbyPlaces({ ...center, category: 'hotels', limit: 20 });
+  const found = demo ? SAMPLE_HOTELS : await placesAround({ ...center, category: 'hotels' });
   const hotels = found.map((h) => withLinks(h, center, { checkin, checkout })).sort((a, b) => a.distanceKm - b.distanceKm);
   return { center, hotels, ...(demo && { demo: true }) };
 }

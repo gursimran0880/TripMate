@@ -41,6 +41,7 @@ router.delete('/itineraries/:id', auth, validate({ params: s.idParam }), itinera
 router.get('/weather', auth, validate({ query: s.weather }), weather.weather);
 router.get('/map/geocode', auth, validate({ query: s.geocode }), map.search);
 router.get('/map/places', auth, validate({ query: s.places }), map.places);
+router.post('/map/price-levels', auth, validate({ body: s.priceLevels }), map.prices);
 router.get('/map/directions', auth, validate({ query: s.directions }), map.route);
 router.get('/hotels', auth, validate({ query: s.hotels }), hotel.hotels);
 

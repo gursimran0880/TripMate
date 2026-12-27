@@ -31,7 +31,7 @@ export const schemas = {
     destination: z.string().trim().min(2).max(100),
     days: z.coerce.number().int().min(1).max(14),
     budget: z.coerce.number().positive(),
-    currency: currency.default('USD'),
+    currency: currency.default('INR'),
     travelStyle: z.enum(travelStyles),
     travelers: z.coerce.number().int().min(1).max(20).default(1),
     interests: z.string().max(300).optional(),
@@ -60,8 +60,11 @@ export const schemas = {
   places: z.object({
     lng,
     lat,
-    category: z.enum(['hotels', 'restaurants', 'attractions']),
-    limit: z.coerce.number().int().min(1).max(25).default(10),
+    category: z.enum(['hotels', 'restaurants', 'attractions', 'fuel']),
+  }),
+  priceLevels: z.object({
+    category: z.enum(['hotels', 'restaurants']),
+    places: z.array(z.object({ id: z.string().max(300), name: z.string().max(200), address: z.string().max(300) })).min(1).max(100),
   }),
 
   directions: z.object({

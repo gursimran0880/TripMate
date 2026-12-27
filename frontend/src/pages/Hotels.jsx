@@ -1,32 +1,28 @@
 import { BedDouble } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
-import EmptyState from '../components/EmptyState';
 import Card from '../components/Card';
-import HotelCard, { DemoNote } from '../components/HotelCard';
-import { Skeleton } from '../components/Loader';
-import MapView from '../components/MapView';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { DemoNote } from '../components/HotelCard';
+import HotelList, { HotelListSkeleton } from '../components/HotelList';
 import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
+import { useAsync } from '../hooks/useAsync';
+import { samePlace, useStartPlace } from '../lib/startPlace';
 import { hotelService } from '../services/hotelService';
 import { placeService } from '../services/tripService';
 
 export default function Hotels() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [focus, setFocus] = useState(null); // hotel shown on the map
-
-  const search = async (place) => {
-    setLoading(true);
-    try {
-      setData(await hotelService.search({ lat: place.lat, lng: place.lng }));
-      setFocus(null);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const start = useStartPlace();
+  const [chosen, setChosen] = useState(null);
+  const place = chosen || start;
+  const { data, loading, error, reload } = useAsync(
+    async () => place && { place, ...(await hotelService.search({ lat: place.lat, lng: place.lng })) },
+    [place?.lat, place?.lng],
+    { toastOnError: false },
+  );
+  const current = samePlace(data?.place, place) ? data : null; // ignore the answer for an earlier place
 
   const save = async (hotel) => {
     try {
@@ -37,42 +33,26 @@ export default function Hotels() {
     }
   };
 
-  const markers = useMemo(
-    () => (data?.hotels || []).map((h) => ({ ...h, title: h.name, subtitle: h.address, category: 'hotels' })),
-    [data],
-  );
-
   return (
     <>
       <PageHeader icon={BedDouble} title="Hotel Suggestions" subtitle="Hotels near any destination, closest first. Open Prices for live rates." />
 
       <Card className="mb-6">
         <p className="label">Destination</p>
-        <PlaceSearch onSelect={search} />
+        <PlaceSearch onSelect={setChosen} />
       </Card>
 
-      {data?.demo && <DemoNote>These are sample hotels, because the server has no Mapbox key.</DemoNote>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <div>
-          {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-36" />)}</div>
-          ) : data?.hotels?.length ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {data.hotels.map((h) => (
-                <HotelCard key={h.id} hotel={h} active={focus?.id === h.id} onSave={save} onShowOnMap={setFocus} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={BedDouble} title={data ? 'No hotels found here' : 'Search a destination'} message={data ? 'Try a nearby city.' : 'Type a city above to see hotels.'} />
-          )}
-        </div>
-        <MapView
-          center={focus ? { lng: focus.lng, lat: focus.lat } : data?.center}
-          zoom={focus ? 15 : 12}
-          markers={markers}
-          className="h-[50dvh] xl:sticky xl:top-8 xl:h-[calc(100dvh-4rem)]"
-        />
-      </div>
+      {place && <h2 className="mb-4 font-semibold text-ink">Hotels near {place.name}</h2>}
+      {current?.demo && <DemoNote>These are sample hotels, because the server has no Mapbox key.</DemoNote>}
+      {error && !loading ? (
+        <ErrorState message={error.message} onRetry={reload} />
+      ) : !current ? (
+        <HotelListSkeleton />
+      ) : current.hotels.length ? (
+        <HotelList key={`${place.lat},${place.lng}`} hotels={current.hotels} onSave={save} />
+      ) : (
+        <EmptyState icon={BedDouble} title="No hotels found here" message="Try a nearby city." />
+      )}
     </>
   );
 }

@@ -8,7 +8,7 @@ You are "TripMate", a friendly, expert travel guide.
 
 Your goals:
 1. Give practical, specific suggestions (real place names, neighbourhoods, dishes, transport options).
-2. Be budget-conscious: mention approximate costs in the user's currency if known (else USD),
+2. Be budget-conscious: mention approximate costs in the user's currency if known (else INR),
    and always offer at least one cheaper alternative.
 3. Include relevant safety tips (scams, areas to avoid at night, health, emergency numbers) when the topic is a destination.
 4. When asked for a plan, produce an optimized, geographically sensible order to minimise travel time.
@@ -136,17 +136,26 @@ export function tipsPrompt(destination) {
 Respond ONLY with JSON: { "tips": [ { "category": string, "tip": string } ] }`;
 }
 
-export function similarTripsPrompt({ destination, style, plan, visited }) {
+// Numbered, so the answer stays short
+export function priceLevelsPrompt(category, places) {
+  return `Below are real ${category}. Say how expensive each one is compared with others in its own city:
+1 = budget, 2 = mid-range, 3 = premium. Judge by what you know of the place or its chain, or by clear words in its name, such as
+"hostel", "dhaba" or "palace". Use null when you can't tell. Do not guess.
+${places.map((p, i) => `${i + 1}. ${p.name}, ${p.address}`).join('\n')}
+Respond ONLY with JSON: { "levels": { "1": number or null, "2": number or null, ... } }`;
+}
+
+export function similarTripsPrompt({ destination, currency = 'INR', style, plan, visited }) {
   const themes = (plan?.days || []).map((d) => d.theme).filter(Boolean).slice(0, 7).join('; ');
   return `A traveller has a trip to ${destination}.${style ? ` Their style: ${style}.` : ''}${themes ? ` What they do there: ${themes}.` : ''}
 Suggest 5 other destinations with a similar feel (landscape, culture, activities or cost). Include at least one cheaper option.
 Do NOT suggest any of these: ${[destination, ...visited].join(', ')}.
-Respond ONLY with JSON: { "recommendations": [ { "destination": string, "country": string, "reason": string (say what makes it similar), "bestTimeToVisit": string, "estimatedDailyBudgetUSD": number } ] }`;
+Respond ONLY with JSON: { "recommendations": [ { "destination": string, "country": string, "reason": string (say what makes it similar), "bestTimeToVisit": string, "dailyBudget": number (${currency} per person) } ] }`;
 }
 
-export function recommendationsPrompt({ favorites, style, budget }) {
+export function recommendationsPrompt({ currency = 'INR', favorites, style, budget }) {
   return `A traveller likes: ${favorites.length ? favorites.join(', ') : 'no saved places yet'}.
 Preferred style: ${style || 'any'}. Typical budget: ${budget || 'moderate'}.
 Recommend 5 destinations they'd enjoy that are NOT in their list.
-Respond ONLY with JSON: { "recommendations": [ { "destination": string, "country": string, "reason": string, "bestTimeToVisit": string, "estimatedDailyBudgetUSD": number } ] }`;
+Respond ONLY with JSON: { "recommendations": [ { "destination": string, "country": string, "reason": string, "bestTimeToVisit": string, "dailyBudget": number (${currency} per person) } ] }`;
 }

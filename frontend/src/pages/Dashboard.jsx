@@ -16,6 +16,7 @@ import { tripPhase } from '../lib/dates';
 import { chatService } from '../services/chatService';
 import { itineraryService } from '../services/itineraryService';
 import { placeService, tripService } from '../services/tripService';
+import { useStartPlace } from '../lib/startPlace';
 import { weatherService } from '../services/weatherService';
 import { useAuthStore } from '../store/authStore';
 
@@ -68,14 +69,17 @@ export default function Dashboard() {
   const chats = useAsync(() => chatService.conversations(5), []);
   const favorites = useAsync(() => placeService.list({ category: 'destination' }), []);
 
-  // Weather for the next trip's destination (or a default city)
+  // Weather for the next trip's destination (or where the person is)
   const nextTrip = trips.data?.[0];
   const laterTrips = trips.data?.slice(1, 5) || [];
-  const weatherCity = nextTrip?.destination?.split(',')[0] || 'London';
-  const weather = useAsync(() => weatherService.get({ city: weatherCity }), [weatherCity], {
-    immediate: !trips.loading,
-    toastOnError: false,
-  });
+  const start = useStartPlace();
+  const tripCity = nextTrip?.destination?.split(',')[0];
+  const weather = useAsync(
+    async () => (tripCity ? weatherService.get({ city: tripCity }) : start && weatherService.get({ lat: start.lat, lon: start.lng })),
+    [tripCity, start?.lat, start?.lng],
+    { immediate: !trips.loading, toastOnError: false },
+  );
+  const weatherCity = tripCity || weather.data?.current.city || 'near you';
 
   return (
     <>
@@ -140,7 +144,7 @@ export default function Dashboard() {
             <h2 className="mb-3 font-display text-xl font-bold">Weather · {weatherCity}</h2>
             {weather.data ? (
               <Link to="/weather"><WeatherCard weather={weather.data} compact /></Link>
-            ) : weather.loading ? (
+            ) : weather.loading || !weather.error ? (
               <Skeleton className="h-36" />
             ) : (
               <EmptyState title="Weather unavailable" message="Try again in a few minutes." />

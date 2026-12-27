@@ -6,7 +6,7 @@ import { extrasService } from '../services/extrasService';
 import Card from './Card';
 
 export default function CurrencyConverter() {
-  const [form, setForm] = useState({ amount: 100, from: 'USD', to: 'INR' });
+  const [form, setForm] = useState({ amount: 100, from: 'INR', to: 'USD' });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 

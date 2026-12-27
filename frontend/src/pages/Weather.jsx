@@ -8,17 +8,19 @@ import PlaceSearch from '../components/PlaceSearch';
 import TravelTips from '../components/TravelTips';
 import WeatherCard, { ForecastCard } from '../components/WeatherCard';
 import { useAsync } from '../hooks/useAsync';
+import { findMe, useStartPlace } from '../lib/startPlace';
 import { weatherService } from '../services/weatherService';
 
 export default function Weather() {
-  const [query, setQuery] = useState({ city: 'Paris' });
-  const { data, loading, error, reload } = useAsync(() => weatherService.get(query), [query]);
+  const [query, setQuery] = useState(null);
+  const start = useStartPlace();
+  const { lat, lon } = query || { lat: start?.lat, lon: start?.lng };
+  const { data, loading, error, reload } = useAsync(async () => (lat == null ? null : weatherService.get({ lat, lon })), [lat, lon]);
 
-  const useMyLocation = () => {
-    navigator.geolocation?.getCurrentPosition(
-      (pos) => setQuery({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => toast.error('Location permission denied'),
-    );
+  const useMyLocation = async () => {
+    const me = await findMe();
+    if (!me) return toast.error("Your location isn't available. Check that it is on and allowed for this site.");
+    setQuery({ lat: me.lat, lon: me.lng });
   };
 
   return (
