@@ -80,7 +80,9 @@ export function Journey({ travel, origin, destination, currency }) {
   );
 }
 
-export function HotelPicks({ hotels, destination, currency, startDate, days, travelers }) {
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export function HotelPicks({ hotels, stay: booking, destination, currency, startDate, days, travelers }) {
   if (!hotels?.length) return null;
   const stay = startDate && { checkin: startDate, checkout: addDays(startDate, days - 1) };
   return (
@@ -93,6 +95,7 @@ export function HotelPicks({ hotels, destination, currency, startDate, days, tra
               <p className="font-semibold text-ink">{h.name}</p>
               <p className="text-muted">{join(h.area, h.level)}</p>
               {h.pricePerNight > 0 && <p className="mt-1 text-body">About <span className="font-semibold text-leaf-700">{formatMoney(h.pricePerNight, currency)}</span> a night</p>}
+              {h.counted && booking && <p className="text-xs font-medium text-leaf-700">In your total: {count(booking.nights, 'night')}, {count(booking.rooms, 'room')}</p>}
               <p className="mb-3 mt-1 text-body">{h.reason}</p>
               {h.onMap === false && <p className="mb-3 text-xs text-amber-900">Not found on our map. Check that it exists before you rely on it.</p>}
               <div className="mt-auto flex flex-wrap gap-2">

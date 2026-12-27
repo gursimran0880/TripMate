@@ -61,7 +61,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
         <p className="mt-3 text-sm">
           Estimated total: <span className="font-semibold text-leaf-700">{formatMoney(plan.totalEstimatedCost, currency)}</span>
         </p>
-        {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey, hotel and local transport. The amounts beside each day are rough and mainly cover activities and food.</p>}
+        {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey both ways and the hotel. The amounts beside each day are for that day's activities, food and local transport.</p>}
         {plan.totalEstimatedCost > plan.budget && (
           <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
             This plan is {formatMoney(plan.totalEstimatedCost - plan.budget, currency)} over your budget of {formatMoney(plan.budget, currency)}.
@@ -72,7 +72,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
       {onlyDay == null && (
         <>
           <Journey travel={plan.travel} origin={plan.origin} destination={destination} currency={currency} />
-          <HotelPicks hotels={plan.hotels} destination={destination} currency={currency} startDate={startDate} days={days.length} travelers={travelers} />
+          <HotelPicks hotels={plan.hotels} stay={plan.stay} destination={destination} currency={currency} startDate={startDate} days={days.length} travelers={travelers} />
         </>
       )}
 

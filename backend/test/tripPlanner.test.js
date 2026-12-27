@@ -3,7 +3,7 @@ import test from 'node:test';
 import { makePlan } from '../src/services/tripPlanner.js';
 
 const input = { origin: 'Delhi', destination: 'Manali', startDate: '2027-01-10', days: 1, budget: 20000, currency: 'INR', travelStyle: 'Family', travelers: 2 };
-const costing = (total) => ({ days: [{ day: 1 }], budgetBreakdown: { food: total } });
+const costing = (total) => ({ days: [{ day: 1, food: [{ estimatedCost: total }] }] });
 
 // Answers with each item in turn; an Error is thrown.
 async function run(...answers) {

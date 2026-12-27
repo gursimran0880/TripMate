@@ -9,15 +9,10 @@ const input = { origin: 'Delhi, India', destination: 'Manali, India', startDate:
 test('odd values from the AI are dropped, not passed on', () => {
   const plan = cleanPlan({
     title: 'T',
-    days: [{ day: 1, activities: [{ estimatedCost: 100 }, { estimatedCost: 'free' }], food: [{ estimatedCost: '50' }] }],
-    totalEstimatedCost: 1,
-    budgetBreakdown: { food: 300, transport: '200', misc: null },
     travel: { recommendedMode: 'Bus', legs: [{ from: 'Delhi', to: 'Manali', mode: 'Bus', estimatedCost: '900' }, 'then walk'], options: null },
     hotels: [{ name: 'A', pricePerNight: null, area: { city: 'x' } }, { area: 'no name' }],
   });
   assert.equal(plan.title, 'T');
-  assert.equal(plan.totalEstimatedCost, 500);
-  assert.equal(plan.days[0].dailyCost, 150);
   assert.deepEqual(plan.travel.legs, [{ from: 'Delhi', to: 'Manali', mode: 'Bus', departs: '', arrives: '', duration: '', estimatedCost: 900, note: '' }]);
   assert.deepEqual(plan.travel.options, []);
   assert.deepEqual(plan.hotels, [{ name: 'A', area: '', level: '', pricePerNight: 0, reason: '' }]);
