@@ -12,11 +12,11 @@ export default function ItineraryView() {
   const { data, loading } = useAsync(() => itineraryService.get(id), [id]);
 
   if (loading) return <Loader />;
-  if (!data) return <p className="text-slate-400">Itinerary not found.</p>;
+  if (!data) return <p className="text-muted">Itinerary not found.</p>;
 
   return (
     <>
-      <Link to="/trips" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white">
+      <Link to="/trips" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> Back to saved trips
       </Link>
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">

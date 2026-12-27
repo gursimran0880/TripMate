@@ -2,91 +2,84 @@
 
 /* ---------- Design tokens (Tailwind v4 reads these as theme values) ---------- */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
 
-  --color-ink-950: #05060f;   /* page background (near black) */
-  --color-ink-900: #0a0d1f;   /* deep blue */
-  --color-ink-800: #11163a;
-  --color-neon-cyan: #22d3ee;
-  --color-neon-pink: #f472b6;
-  --color-neon-lime: #a3e635;
+  /* Greens: 600 is the main action colour, 900 the dark panels */
+  --color-leaf-50: #eef8f1;
+  --color-leaf-100: #d9f0e1;
+  --color-leaf-200: #b5e0c5;
+  --color-leaf-300: #84c9a0;
+  --color-leaf-500: #1f9d5f;
+  --color-leaf-600: #15804b;
+  --color-leaf-700: #0f663b;
+  --color-leaf-800: #0d4f30;
+  --color-leaf-900: #0b3a25;
+
+  /* Text and surfaces on white */
+  --color-ink: #10261c;         /* headings, main text */
+  --color-body: #3a5146;        /* longer text */
+  --color-muted: #586d62;       /* secondary text and icons */
+  --color-line: #dfe8e2;        /* borders */
+  --color-line-strong: #b4c6bb; /* checkboxes, dashed outlines */
+  --color-mist: #f3f8f5;        /* tinted blocks inside cards */
 }
 
 /* ---------- Base styles ---------- */
-html { color-scheme: dark; }
+html { color-scheme: light; accent-color: var(--color-leaf-600); }
 body {
-  @apply bg-ink-950 font-sans text-slate-200 antialiased;
-  /* Soft deep-blue / purple glows behind everything */
-  background-image:
-    radial-gradient(60rem 40rem at 10% -10%, rgb(79 70 229 / 0.25), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 10%, rgb(168 85 247 / 0.2), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 120%, rgb(34 211 238 / 0.08), transparent 60%);
-  background-attachment: fixed;
+  @apply bg-white font-sans text-ink antialiased;
   min-height: 100dvh;
 }
+h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- Reusable utilities ---------- */
 
-/* Glassmorphism card */
-@utility glass {
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid rgb(255 255 255 / 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+/* White card with a hairline border */
+@utility card {
+  @apply border border-line bg-white;
 }
 
-/* Purple -> blue gradient text */
-@utility text-gradient {
-  background: linear-gradient(90deg, #a78bfa, #818cf8 40%, #22d3ee);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Neon glow for highlighted elements */
-@utility neon-glow {
-  box-shadow: 0 0 0 1px rgb(168 85 247 / 0.5), 0 0 24px rgb(168 85 247 / 0.35);
+/* Outline for the selected card, route or option */
+@utility picked {
+  @apply border-leaf-600 ring-1 ring-leaf-600;
 }
 
 /* Buttons, inputs and chips (defined as utilities so they can be combined with @apply) */
 @utility btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-           disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400;
+           disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600;
 }
 @utility btn-primary {
-    @apply btn bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/40 hover:from-violet-500 hover:to-indigo-500;
+    @apply btn bg-leaf-600 text-white hover:bg-leaf-700 active:bg-leaf-800;
 }
 @utility btn-ghost {
-    @apply btn border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10;
+    @apply btn border border-line bg-white text-leaf-800 hover:border-leaf-300 hover:bg-leaf-50;
 }
 /* Inputs are 16px on phones because iOS zooms into anything smaller */
 @utility input {
-    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-base text-white placeholder:text-slate-500 sm:text-sm
-           outline-none transition focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/30;
+    @apply w-full rounded-xl border border-line-strong bg-white px-4 py-2.5 text-base text-ink placeholder:text-muted sm:text-sm
+           outline-none transition focus:border-leaf-600 focus:ring-3 focus:ring-leaf-100;
 }
 @utility label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400;
+    @apply mb-1.5 block text-sm font-medium text-body;
 }
 @utility chip {
-    @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300;
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-body;
 }
 
 /* Markdown inside chat bubbles */
 .prose-chat p { @apply my-1.5; }
 .prose-chat ul { @apply my-1.5 list-disc pl-5; }
 .prose-chat ol { @apply my-1.5 list-decimal pl-5; }
-.prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply mt-3 mb-1 font-semibold text-white; }
-.prose-chat strong { @apply text-white; }
-.prose-chat a { @apply text-neon-cyan underline; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply mt-3 mb-1 font-semibold; }
+.prose-chat a { @apply text-leaf-700 underline; }
 
 /* Thin scrollbars */
-* { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
-/* Mapbox popup restyle for dark theme */
-.mapboxgl-popup-content { @apply rounded-xl! bg-ink-900! text-slate-200! shadow-xl!; }
-.mapboxgl-popup-tip { border-top-color: var(--color-ink-900) !important; border-bottom-color: var(--color-ink-900) !important; }
+/* Mapbox popups */
+.mapboxgl-popup-content { @apply rounded-xl! font-sans text-ink! shadow-lg!; }
 
 /* Numbered itinerary stops on the map */
 .map-pin { @apply grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 border-white text-xs font-bold text-white shadow-lg; }

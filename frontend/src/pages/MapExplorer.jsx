@@ -1,7 +1,7 @@
-import { BedDouble, Bookmark, ChevronLeft, ChevronRight, Landmark, LocateFixed, Navigation, UtensilsCrossed } from 'lucide-react';
+import { BedDouble, Bike, Bookmark, Car, ChevronLeft, ChevronRight, Footprints, Landmark, LocateFixed, Navigation, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import GlassCard from '../components/GlassCard';
+import Card from '../components/Card';
 import MapView from '../components/MapView';
 import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
@@ -15,9 +15,9 @@ const CATEGORIES = [
   { key: 'hotels', label: 'Hotels', icon: BedDouble },
 ];
 const PROFILES = [
-  { key: 'driving-traffic', label: '🚗 Drive' },
-  { key: 'walking', label: '🚶 Walk' },
-  { key: 'cycling', label: '🚲 Cycle' },
+  { key: 'driving-traffic', label: 'Drive', icon: Car },
+  { key: 'walking', label: 'Walk', icon: Footprints },
+  { key: 'cycling', label: 'Cycle', icon: Bike },
 ];
 
 export default function MapExplorer() {
@@ -118,7 +118,7 @@ export default function MapExplorer() {
       <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
         <div className="space-y-4">
           {/* -------- Explore -------- */}
-          <GlassCard>
+          <Card>
             <p className="label">Explore a destination</p>
             <PlaceSearch onSelect={selectDestination} />
             <div className="mt-3 flex flex-wrap gap-2">
@@ -126,7 +126,7 @@ export default function MapExplorer() {
                 <button
                   key={key}
                   onClick={() => toggleCategory(key)}
-                  className={`chip transition ${active.includes(key) ? 'border-violet-500/50 bg-violet-600/20 text-white' : ''}`}
+                  className={`chip transition ${active.includes(key) ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}
                 >
                   <Icon className="h-3.5 w-3.5" /> {label}
                 </button>
@@ -137,24 +137,24 @@ export default function MapExplorer() {
                 <Bookmark className="h-3.5 w-3.5" /> Bookmark {destination.name}
               </button>
             )}
-          </GlassCard>
+          </Card>
 
           {/* -------- Routes -------- */}
-          <GlassCard>
+          <Card>
             <p className="label">Route planner</p>
             <div className="space-y-2">
               <PlaceSearch placeholder="Start point" onSelect={setFrom} />
               <div className="flex gap-2">
                 <button onClick={useMyLocation} className="btn-ghost flex-1 px-2 text-xs"><LocateFixed className="h-3.5 w-3.5" /> My location</button>
-                <button onClick={() => setPickMode('from')} className={`btn-ghost flex-1 px-2 text-xs ${pickMode === 'from' ? 'neon-glow' : ''}`}>Pick start on map</button>
+                <button onClick={() => setPickMode('from')} className={`btn-ghost flex-1 px-2 text-xs ${pickMode === 'from' ? 'picked' : ''}`}>Pick start on map</button>
               </div>
               <PlaceSearch placeholder="Destination" onSelect={setTo} />
-              <button onClick={() => setPickMode('to')} className={`btn-ghost w-full text-xs ${pickMode === 'to' ? 'neon-glow' : ''}`}>Pick destination on map</button>
+              <button onClick={() => setPickMode('to')} className={`btn-ghost w-full text-xs ${pickMode === 'to' ? 'picked' : ''}`}>Pick destination on map</button>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {PROFILES.map((p) => (
-                <button key={p.key} onClick={() => setProfile(p.key)} className={`chip justify-center py-1.5 ${profile === p.key ? 'border-violet-500/50 bg-violet-600/20 text-white' : ''}`}>
-                  {p.label}
+                <button key={p.key} onClick={() => setProfile(p.key)} className={`chip justify-center py-1.5 ${profile === p.key ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
+                  <p.icon className="h-3.5 w-3.5" /> {p.label}
                 </button>
               ))}
             </div>
@@ -167,17 +167,17 @@ export default function MapExplorer() {
                 ))}
               </div>
             )}
-          </GlassCard>
+          </Card>
 
           {/* -------- Turn-by-turn navigation panel -------- */}
           {route && (
-            <GlassCard>
+            <Card>
               <div className="flex items-center justify-between">
                 <p className="label mb-0">Navigation</p>
                 <span className="chip">Step {step + 1}/{route.steps.length}</span>
               </div>
-              <p className="mt-3 text-lg font-semibold text-white">{route.steps[step]?.instruction}</p>
-              <p className="text-sm text-slate-400">for {route.steps[step]?.distanceM} m</p>
+              <p className="mt-3 text-lg font-semibold text-ink">{route.steps[step]?.instruction}</p>
+              <p className="text-sm text-muted">for {route.steps[step]?.distanceM} m</p>
               <div className="mt-3 flex gap-2">
                 <button disabled={step === 0} onClick={() => setStep((s) => s - 1)} className="btn-ghost flex-1"><ChevronLeft className="h-4 w-4" /> Prev</button>
                 <button disabled={step >= route.steps.length - 1} onClick={() => setStep((s) => s + 1)} className="btn-primary flex-1">Next <ChevronRight className="h-4 w-4" /></button>
@@ -185,19 +185,19 @@ export default function MapExplorer() {
               <ol className="mt-4 max-h-56 space-y-1 overflow-y-auto text-sm">
                 {route.steps.map((s, i) => (
                   <li key={i}>
-                    <button onClick={() => setStep(i)} className={`w-full rounded-lg px-2 py-1.5 text-left ${i === step ? 'bg-violet-600/20 text-white' : 'text-slate-400 hover:bg-white/5'}`}>
+                    <button onClick={() => setStep(i)} className={`w-full rounded-lg px-2 py-1.5 text-left ${i === step ? 'bg-leaf-100 text-leaf-800' : 'text-muted hover:bg-mist'}`}>
                       {i + 1}. {s.instruction}
                     </button>
                   </li>
                 ))}
               </ol>
-            </GlassCard>
+            </Card>
           )}
         </div>
 
         <div className="relative">
           {pickMode && (
-            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-violet-600 px-4 py-1.5 text-sm text-white shadow-lg">
+            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-leaf-700 px-4 py-1.5 text-sm text-white shadow-lg">
               Click the map to set the {pickMode === 'from' ? 'start' : 'destination'}
             </div>
           )}
@@ -207,7 +207,7 @@ export default function MapExplorer() {
             routes={routes}
             selectedRouteId={selectedRoute}
             onMapClick={onMapClick}
-            className="h-[60dvh] xl:sticky xl:top-24 xl:h-[calc(100dvh-8rem)]"
+            className="h-[60dvh] xl:sticky xl:top-8 xl:h-[calc(100dvh-4rem)]"
           />
         </div>
       </div>

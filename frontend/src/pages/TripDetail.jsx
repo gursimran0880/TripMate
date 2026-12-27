@@ -1,10 +1,11 @@
-import { ArrowLeft, BedDouble, Camera, CloudSun, Compass, ListChecks, Map } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, BedDouble, Camera, CloudSun, Compass, ListChecks, Map, Pencil } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ExpenseCalculator from '../components/ExpenseCalculator';
 import Loader from '../components/Loader';
 import TravelChecklist from '../components/TravelChecklist';
+import TripBanner from '../components/TripBanner';
 import HotelsTab from '../components/trip/HotelsTab';
 import PhotosTab from '../components/trip/PhotosTab';
 import PlanTab from '../components/trip/PlanTab';
@@ -13,8 +14,7 @@ import WeatherTab from '../components/trip/WeatherTab';
 import { CURRENCIES } from '../data/sample';
 import { useAsync } from '../hooks/useAsync';
 import { useTripPatch } from '../hooks/useTripPatch';
-import { daysUntil, tripLength, tripPhase } from '../lib/dates';
-import { formatDate } from '../lib/format';
+import { tripPhase } from '../lib/dates';
 import { tripService } from '../services/tripService';
 
 const TABS = [
@@ -31,7 +31,7 @@ export default function TripDetail() {
   const { data: trip, setData, loading } = useAsync(() => tripService.get(id), [id]);
 
   if (loading) return <Loader />;
-  if (!trip) return <p className="text-slate-400">Trip not found. <Link to="/trips" className="text-violet-300 underline">See all trips</Link></p>;
+  if (!trip) return <p className="text-muted">Trip not found. <Link to="/trips" className="text-leaf-700 underline">See all trips</Link></p>;
   return <Trip key={trip.id} trip={trip} setTrip={setData} />;
 }
 
@@ -40,33 +40,35 @@ function Trip({ trip, setTrip }) {
   const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'plan';
   const patch = useTripPatch(trip, setTrip);
   const [editing, setEditing] = useState(false);
-  const phase = tripPhase(trip);
-  const until = daysUntil(trip.start_date);
+  const tabRow = useRef(null);
+
+  // On phones the tab row scrolls sideways, so bring the open tab into view
+  useEffect(() => {
+    const row = tabRow.current;
+    const open = row.querySelector('[aria-selected="true"]');
+    row.scrollTo({ left: open.offsetLeft - (row.clientWidth - open.clientWidth) / 2 });
+  }, [tab]);
 
   return (
     <>
-      <Link to="/trips" className="mb-3 inline-flex items-center gap-1 py-1 text-sm text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" /> All trips</Link>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{trip.destination}</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            {formatDate(trip.start_date)} – {formatDate(trip.end_date)} · {tripLength(trip)} day{tripLength(trip) === 1 ? '' : 's'}
-            {phase === 'upcoming' && <span className="text-violet-300"> · in {until} day{until === 1 ? '' : 's'}</span>}
-            {phase !== 'upcoming' && <span className="capitalize"> · {phase}</span>}
-          </p>
-        </div>
-        <button onClick={() => setEditing(!editing)} className="btn-ghost">{editing ? 'Close' : 'Edit trip'}</button>
+      <Link to="/trips" className="mb-3 inline-flex items-center gap-1 py-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> All trips</Link>
+      <div className="mb-5">
+        <TripBanner trip={trip}>
+          <button onClick={() => setEditing(!editing)} className="btn mt-5 bg-white/15 py-2 text-white hover:bg-white/25 focus-visible:outline-white">
+            <Pencil className="h-4 w-4" /> {editing ? 'Close' : 'Edit trip'}
+          </button>
+        </TripBanner>
       </div>
       {editing && <EditTrip trip={trip} onSaved={(t) => { setTrip(t); setEditing(false); }} />}
 
-      <div role="tablist" className="no-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-white/10 px-4 sm:mx-0 sm:px-0">
+      <div ref={tabRow} role="tablist" className="no-scrollbar relative -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             role="tab"
             aria-selected={tab === key}
             onClick={() => setParams({ tab: key }, { replace: true })}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm ${tab === key ? 'border-violet-400 text-white' : 'border-transparent text-slate-400 hover:text-white'}`}
+            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${tab === key ? 'bg-leaf-600 text-white' : 'bg-mist text-body hover:bg-leaf-100'}`}
           >
             <Icon className="h-4 w-4" /> {label}
           </button>
@@ -123,12 +125,12 @@ function EditTrip({ trip, onSaved }) {
     <div>
       <label className="label" htmlFor={`edit-${key}`}>{label}</label>
       <select id={`edit-${key}`} value={form[key]} onChange={set(key)} className="input">
-        {options.map((o) => <option key={o} className="bg-ink-900">{o}</option>)}
+        {options.map((o) => <option key={o}>{o}</option>)}
       </select>
     </div>
   );
   return (
-    <form onSubmit={save} className="glass mb-6 grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <form onSubmit={save} className="card mb-6 grid gap-3 rounded-2xl p-5 sm:grid-cols-2 lg:grid-cols-3">
       {field('destination', 'Destination', { required: true, minLength: 2 })}
       {field('start_date', 'Start', { type: 'date', required: true })}
       {field('end_date', 'End', { type: 'date', required: true, min: form.start_date })}

@@ -1,19 +1,19 @@
 // Consistent title area at the top of every page.
 export default function PageHeader({ title, subtitle, icon: Icon, actions }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="flex items-center gap-3 font-display text-2xl font-bold text-white sm:text-3xl">
+        <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight text-ink">
           {Icon && (
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-leaf-100 text-leaf-700">
               <Icon className="h-5 w-5" />
             </span>
           )}
           {title}
         </h1>
-        {subtitle && <p className="mt-1.5 text-sm text-slate-400">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

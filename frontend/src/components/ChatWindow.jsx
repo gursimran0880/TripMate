@@ -70,8 +70,8 @@ export default function ChatWindow({ conversationId, onConversationChange, compa
       <div className={`flex-1 space-y-4 overflow-y-auto ${pad}`}>
         {messages.length === 0 && !sending && (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <p className="font-display text-xl font-semibold text-white">Where to next? ✈️</p>
-            <p className="mt-1 text-sm text-slate-400">Ask about destinations, budgets, food, transport or safety.</p>
+            <p className="font-display text-xl font-semibold text-ink">Where to next?</p>
+            <p className="mt-1 text-sm text-muted">Ask about destinations, budgets, food, transport or safety.</p>
             <div className="mt-5 grid w-full max-w-md gap-2">
               {SUGGESTIONS.slice(0, compact ? 2 : 4).map((s) => (
                 <button key={s} onClick={() => send(s)} className="btn-ghost justify-start text-left font-normal">
@@ -93,7 +93,7 @@ export default function ChatWindow({ conversationId, onConversationChange, compa
           e.preventDefault();
           send();
         }}
-        className={`flex items-end gap-2 border-t border-white/5 ${pad}`}
+        className={`flex items-end gap-2 border-t border-line ${pad}`}
       >
         <textarea
           value={input}
@@ -113,7 +113,7 @@ export default function ChatWindow({ conversationId, onConversationChange, compa
           <button
             type="button"
             onClick={listening ? stop : listen}
-            className={`btn-ghost px-3 ${listening ? 'neon-glow text-neon-pink' : ''}`}
+            className={`btn-ghost px-3 ${listening ? 'picked text-leaf-600' : ''}`}
             aria-label={listening ? 'Stop voice input' : 'Start voice input'}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}

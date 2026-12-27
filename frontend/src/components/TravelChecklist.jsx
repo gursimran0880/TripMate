@@ -1,7 +1,7 @@
-import { Check, Plus, X } from 'lucide-react';
+import { Check, ListChecks, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { uid } from '../lib/format';
-import GlassCard from './GlassCard';
+import Card from './Card';
 
 // Packing / to-do checklist. Controlled like ExpenseCalculator.
 export default function TravelChecklist({ items, onChange }) {
@@ -18,13 +18,13 @@ export default function TravelChecklist({ items, onChange }) {
   const remove = (id) => onChange(items.filter((i) => i.id !== id));
 
   return (
-    <GlassCard>
+    <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-semibold text-white">✅ Travel checklist</h3>
+        <h3 className="flex items-center gap-2 font-semibold text-ink"><ListChecks className="h-4 w-4 text-leaf-600" /> Travel checklist</h3>
         <span className="chip">{done}/{items.length}</span>
       </div>
-      <div className="mb-4 h-1.5 rounded-full bg-white/5">
-        <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-neon-lime transition-all" style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />
+      <div className="mb-4 h-1.5 rounded-full bg-mist">
+        <div className="h-full rounded-full bg-leaf-500 transition-all" style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />
       </div>
       <form onSubmit={add} className="mb-3 flex gap-2">
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add an item..." className="input" />
@@ -32,21 +32,21 @@ export default function TravelChecklist({ items, onChange }) {
       </form>
       <ul className="max-h-64 space-y-1 overflow-y-auto">
         {items.map((i) => (
-          <li key={i.id} className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5">
+          <li key={i.id} className="group flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-mist">
             <button
               onClick={() => toggle(i.id)}
-              className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${i.done ? 'border-violet-500 bg-violet-600' : 'border-white/20'}`}
+              className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${i.done ? 'border-leaf-600 bg-leaf-600 text-white' : 'border-line-strong'}`}
               aria-label={i.done ? 'Mark as not done' : 'Mark as done'}
             >
               {i.done && <Check className="h-3.5 w-3.5" />}
             </button>
-            <span className={`flex-1 text-sm ${i.done ? 'text-slate-500 line-through' : 'text-slate-200'}`}>{i.text}</span>
-            <button onClick={() => remove(i.id)} className="text-slate-600 hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100" aria-label="Remove item">
+            <span className={`flex-1 text-sm ${i.done ? 'text-muted line-through' : 'text-ink'}`}>{i.text}</span>
+            <button onClick={() => remove(i.id)} className="text-muted hover:text-red-700 lg:opacity-0 lg:group-hover:opacity-100" aria-label="Remove item">
               <X className="h-4 w-4" />
             </button>
           </li>
         ))}
       </ul>
-    </GlassCard>
+    </Card>
   );
 }

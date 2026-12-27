@@ -22,15 +22,15 @@ export default function FloatingChat() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="glass mb-3 flex h-[560px] max-h-[70dvh] w-[400px] flex-col overflow-hidden rounded-2xl bg-ink-900/90"
+            className="card mb-3 shadow-xl shadow-leaf-900/15 flex h-[560px] max-h-[70dvh] w-[400px] flex-col overflow-hidden rounded-2xl bg-white"
           >
-            <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
-              <p className="font-semibold text-white">✨ TripMate Assistant</p>
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <p className="font-semibold text-ink">TripMate Assistant</p>
               <div className="flex gap-1">
-                <Link to="/chat" onClick={toggleChat} className="rounded-lg p-1.5 hover:bg-white/5" aria-label="Open full chat">
+                <Link to="/chat" onClick={toggleChat} className="rounded-lg p-1.5 hover:bg-mist" aria-label="Open full chat">
                   <Maximize2 className="h-4 w-4" />
                 </Link>
-                <button onClick={toggleChat} className="rounded-lg p-1.5 hover:bg-white/5" aria-label="Close chat">
+                <button onClick={toggleChat} className="rounded-lg p-1.5 hover:bg-mist" aria-label="Close chat">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -44,7 +44,7 @@ export default function FloatingChat() {
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         onClick={toggleChat}
-        className="neon-glow ml-auto grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-xl"
+        className="ml-auto grid h-14 w-14 place-items-center rounded-full bg-leaf-600 text-white shadow-lg shadow-leaf-900/25 hover:bg-leaf-700"
         aria-label={chatOpen ? 'Close assistant' : 'Open assistant'}
       >
         {chatOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}

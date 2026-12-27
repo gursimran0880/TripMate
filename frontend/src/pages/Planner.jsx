@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarPlus, Save, Sparkles, Wand2 } from 'lucide-react';
+import { CalendarPlus, Map, Save, Sparkles, Wand2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import GlassCard from '../components/GlassCard';
+import Card from '../components/Card';
 import { ItineraryDetail } from '../components/ItineraryCard';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
@@ -109,7 +109,7 @@ export default function Planner() {
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* ---------- Form ---------- */}
-        <GlassCard className="h-fit lg:sticky lg:top-24">
+        <Card className="h-fit lg:sticky lg:top-8">
           <form onSubmit={generate} className="space-y-4">
             <div>
               <label className="label" htmlFor="destination">Destination</label>
@@ -133,7 +133,7 @@ export default function Planner() {
               <div>
                 <label className="label" htmlFor="currency">Currency</label>
                 <select id="currency" value={form.currency} onChange={update('currency')} className="input">
-                  {CURRENCIES.map((c) => <option key={c} className="bg-ink-900">{c}</option>)}
+                  {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
             </div>
@@ -147,11 +147,11 @@ export default function Planner() {
                     key={s.value}
                     onClick={() => setForm({ ...form, travelStyle: s.value })}
                     className={`rounded-xl border p-2.5 text-left text-sm transition ${
-                      form.travelStyle === s.value ? 'neon-glow border-violet-500/60 bg-violet-600/20 text-white' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                      form.travelStyle === s.value ? 'picked border-leaf-600 bg-leaf-50 text-leaf-800' : 'border-line bg-mist text-body hover:bg-leaf-50'
                     }`}
                   >
                     <span className="mr-1">{s.emoji}</span> {s.value}
-                    <span className="block text-xs text-slate-500">{s.hint}</span>
+                    <span className="block text-xs text-muted">{s.hint}</span>
                   </button>
                 ))}
               </div>
@@ -166,35 +166,35 @@ export default function Planner() {
               <Wand2 className="h-4 w-4" /> {status === 'generating' ? 'Planning your trip...' : 'Generate itinerary'}
             </button>
           </form>
-        </GlassCard>
+        </Card>
 
         {/* ---------- Result ---------- */}
         <div>
           <AnimatePresence mode="wait">
             {status === 'generating' && (
-              <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="glass rounded-2xl">
+              <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card rounded-2xl">
                 <Loader label="Gemini is crafting your perfect trip... (10-20s)" />
               </motion.div>
             )}
             {!plan && status !== 'generating' && (
-              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass grid h-full min-h-80 place-items-center rounded-2xl p-8 text-center">
+              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card grid h-full min-h-80 place-items-center rounded-2xl p-8 text-center">
                 <div>
-                  <p className="text-5xl">🗺️</p>
-                  <p className="mt-3 font-semibold text-white">Your itinerary will appear here</p>
-                  <p className="mt-1 text-sm text-slate-400">Fill in the form and hit generate.</p>
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-leaf-50 text-leaf-600"><Map className="h-7 w-7" /></span>
+                  <p className="mt-3 font-semibold text-ink">Your itinerary will appear here</p>
+                  <p className="mt-1 text-sm text-muted">Fill in the form and hit generate.</p>
                 </div>
               </motion.div>
             )}
             {plan && (
               <motion.div key="plan" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <div className="glass mb-4 flex flex-wrap items-center gap-3 rounded-2xl p-4">
+                <div className="card mb-4 flex flex-wrap items-center gap-3 rounded-2xl p-4">
                   {!savedId ? (
                     <button onClick={save} disabled={status === 'saving'} className="btn-primary">
                       <Save className="h-4 w-4" /> {status === 'saving' ? 'Saving...' : tripId ? 'Add to my trip' : 'Save itinerary'}
                     </button>
                   ) : (
                     <>
-                      <span className="text-sm text-neon-lime">✓ Saved</span>
+                      <span className="text-sm text-leaf-700">✓ Saved</span>
                       <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input w-auto" aria-label="Trip start date" />
                       <button onClick={addToTrips} className="btn-ghost"><CalendarPlus className="h-4 w-4" /> Add to my trips</button>
                     </>

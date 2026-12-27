@@ -33,7 +33,7 @@ export default function Login() {
         <div>
           <label className="label" htmlFor="email">Email</label>
           <div className="relative">
-            <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input id="email" type="email" required autoComplete="email" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })} className="input pl-10" placeholder="you@example.com" />
           </div>
@@ -41,7 +41,7 @@ export default function Login() {
         <div>
           <label className="label" htmlFor="password">Password</label>
           <div className="relative">
-            <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input id="password" type="password" required autoComplete="current-password" value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })} className="input pl-10" placeholder="••••••••" />
           </div>
@@ -51,8 +51,8 @@ export default function Login() {
 
       <GoogleButton />
 
-      <p className="mt-6 text-center text-sm text-slate-400">
-        New to TripMate? <Link to="/signup" className="font-medium text-violet-300 hover:underline">Create an account</Link>
+      <p className="mt-6 text-center text-sm text-muted">
+        New to TripMate? <Link to="/signup" className="font-medium text-leaf-700 hover:underline">Create an account</Link>
       </p>
     </AuthLayout>
   );

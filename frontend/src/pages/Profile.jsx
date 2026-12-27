@@ -2,9 +2,10 @@ import { LogOut, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import GlassCard from '../components/GlassCard';
+import Card from '../components/Card';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
+import { Avatar } from '../components/UserMenu';
 import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
 import { useAsync } from '../hooks/useAsync';
 import { extrasService } from '../services/extrasService';
@@ -44,33 +45,28 @@ export default function Profile() {
   };
 
   if (loading) return <Loader />;
-  const avatar = user?.user_metadata?.avatar_url;
 
   return (
     <>
       <PageHeader icon={User} title="Profile" subtitle="Your account and travel preferences" />
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        <GlassCard className="flex flex-col items-center text-center">
-          {avatar ? <img src={avatar} alt="" className="h-24 w-24 rounded-full object-cover" /> : (
-            <span className="grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-3xl font-bold text-white">
-              {(form.full_name || user?.email || '?')[0].toUpperCase()}
-            </span>
-          )}
-          <p className="mt-4 font-semibold text-white">{form.full_name || 'Traveller'}</p>
-          <p className="text-sm text-slate-400">{user?.email}</p>
-          <p className="mt-1 text-xs text-slate-500">Signed in with {user?.app_metadata?.provider || 'email'}</p>
+        <Card className="flex flex-col items-center text-center">
+          <Avatar user={user} className="h-24 w-24 text-4xl" />
+          <p className="mt-4 font-semibold text-ink">{form.full_name || 'Traveller'}</p>
+          <p className="text-sm text-muted">{user?.email}</p>
+          <p className="mt-1 text-xs text-muted">Signed in with {user?.app_metadata?.provider || 'email'}</p>
           <button
             onClick={async () => {
               await signOut();
               navigate('/');
             }}
-            className="btn-ghost mt-6 w-full text-red-300"
+            className="btn-ghost mt-6 w-full text-red-700"
           >
             <LogOut className="h-4 w-4" /> Log out
           </button>
-        </GlassCard>
+        </Card>
 
-        <GlassCard>
+        <Card>
           <form onSubmit={save} className="space-y-4">
             <div>
               <label className="label" htmlFor="name">Full name</label>
@@ -79,7 +75,7 @@ export default function Profile() {
             <div>
               <label className="label" htmlFor="cur">Home currency</label>
               <select id="cur" value={form.home_currency} onChange={(e) => setForm({ ...form, home_currency: e.target.value })} className="input">
-                {CURRENCIES.map((c) => <option key={c} className="bg-ink-900">{c}</option>)}
+                {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
             <div>
@@ -87,7 +83,7 @@ export default function Profile() {
               <div className="flex flex-wrap gap-2">
                 {TRAVEL_STYLES.map((s) => (
                   <button type="button" key={s.value} onClick={() => setForm({ ...form, travel_style: s.value })}
-                    className={`chip px-3 py-1.5 ${form.travel_style === s.value ? 'border-violet-500/50 bg-violet-600/20 text-white' : ''}`}>
+                    className={`chip px-3 py-1.5 ${form.travel_style === s.value ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
                     {s.emoji} {s.value}
                   </button>
                 ))}
@@ -95,7 +91,7 @@ export default function Profile() {
             </div>
             <button disabled={saving} className="btn-primary">{saving ? 'Saving...' : 'Save changes'}</button>
           </form>
-        </GlassCard>
+        </Card>
       </div>
     </>
   );

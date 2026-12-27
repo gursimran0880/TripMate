@@ -54,13 +54,13 @@ tripmate/
     ├── vercel.json             # SPA rewrites for React Router
     └── src/
         ├── main.jsx / App.jsx  # router, lazy-loaded pages, toasts
-        ├── index.css           # Tailwind v4 theme + glass / button utilities
+        ├── index.css           # Tailwind v4 theme + card / button utilities
         ├── lib/                # supabase client, formatters
         ├── services/           # axios API layer (one file per feature)
         ├── store/              # Zustand: authStore, uiStore
         ├── hooks/              # useAsync, useDebounce, useSpeech (voice)
         ├── routes/             # ProtectedRoute, GuestRoute
-        ├── layouts/            # AppLayout (sidebar+navbar), AuthLayout
+        ├── layouts/            # AppLayout (sidebar, phone top bar), AuthLayout
         ├── components/         # Navbar, Sidebar, WeatherCard, ChatMessage, ItineraryCard,
         │                       # RouteCard, HotelCard, Loader, Footer, MapView, ...
         ├── pages/              # Home, Login, Signup, Dashboard, Planner, Chatbot, MapExplorer,
@@ -101,7 +101,7 @@ VITE_OPENWEATHER_KEY=          # not used; weather goes through the backend (see
 VITE_API_URL=http://localhost:5000/api
 ```
 
-**How Tailwind is set up (v4):** there is no `tailwind.config.js`. The `@tailwindcss/vite` plugin is registered in `vite.config.js`, and `src/index.css` starts with `@import 'tailwindcss'`. Colors and fonts are defined in an `@theme { … }` block. Reusable classes like `glass`, `btn-primary` and `input` are declared with `@utility`.
+**How Tailwind is set up (v4):** there is no `tailwind.config.js`. The `@tailwindcss/vite` plugin is registered in `vite.config.js`, and `src/index.css` starts with `@import 'tailwindcss'`. Colors and fonts are defined in an `@theme { … }` block. Reusable classes like `card`, `btn-primary` and `input` are declared with `@utility`.
 
 **How the frontend works:**
 - `services/api.js` is one axios instance. A request interceptor attaches the Supabase JWT (`Authorization: Bearer …`) to every call, and a response interceptor turns errors into readable messages for toasts.
@@ -180,7 +180,7 @@ MAPBOX_TOKEN=
 
 ## 7️⃣ Maps & routes (Mapbox)
 
-- `MapView.jsx` is a reusable mapbox-gl map (dark style) with colored markers, popups, route lines, a zoom control and live GPS (`GeolocateControl`).
+- `MapView.jsx` is a reusable mapbox-gl map (light style) with colored markers, popups, route lines, a zoom control and live GPS (`GeolocateControl`).
 - **Map Explorer:** search a destination and toggle Attractions, Restaurants and Hotels (Mapbox Search Box category API). Then plan a route from your location, a search result, or a point clicked on the map, by driving, walking or cycling.
 - `GET /api/map/directions` requests `alternatives=true`. The **fastest** route is flagged, and alternatives are listed as `RouteCard`s with time and distance. Selecting one highlights it on the map, and the **navigation panel** steps through turn-by-turn instructions.
 - **Hotels page:** real hotels near the destination come from Mapbox. Mapbox has no prices or ratings, so each hotel links to Booking.com for live prices and to Google Maps for reviews.

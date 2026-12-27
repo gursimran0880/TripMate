@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'react-hot-toast';
@@ -7,16 +8,18 @@ import './index.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <App />
-      {/* Toast notifications, styled for dark mode */}
+      {/* Toast notifications, styled to match the theme */}
       <Toaster
         position="top-center"
         toastOptions={{
-          style: { background: '#11163a', color: '#e2e8f0', border: '1px solid rgb(255 255 255 / 0.1)' },
+          style: { background: '#0b3a25', color: '#ffffff' },
         }}
       />
     </BrowserRouter>
+    </MotionConfig>
   </StrictMode>,
 );
 

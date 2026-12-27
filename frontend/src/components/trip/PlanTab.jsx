@@ -49,11 +49,11 @@ export default function PlanTab({ trip }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_460px]">
       <div className="xl:order-2">
-        <div className="xl:sticky xl:top-24">
+        <div className="xl:sticky xl:top-8">
           {days.length > 0 && (
             <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
               {[null, ...days].map((d) => (
-                <button key={d ?? 'all'} onClick={() => setDay(d)} aria-pressed={d === day} className={`chip shrink-0 px-3 py-2 ${d === day ? 'border-violet-500/50 bg-violet-600/20 text-white' : ''}`}>
+                <button key={d ?? 'all'} onClick={() => setDay(d)} aria-pressed={d === day} className={`chip shrink-0 px-3 py-2 ${d === day ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
                   {d == null ? 'All days' : `Day ${d}`}
                 </button>
               ))}
@@ -64,7 +64,7 @@ export default function PlanTab({ trip }) {
           ) : (
             <MapView center={map.data?.center} zoom={11} markers={markers} fitMarkers className="h-[45dvh] xl:h-[calc(100dvh-16rem)]" />
           )}
-          {missing.length > 0 && <p className="mt-2 text-xs text-slate-400">Not found on the map: {missing.map((s) => s.place).join(', ')}</p>}
+          {missing.length > 0 && <p className="mt-2 text-xs text-muted">Not found on the map: {missing.map((s) => s.place).join(', ')}</p>}
           {day != null && located.length > 0 && (
             <a href={directionsUrl(located)} target="_blank" rel="noreferrer" className="btn-ghost mt-3 w-full"><Navigation className="h-4 w-4" /> Directions for day {day}</a>
           )}

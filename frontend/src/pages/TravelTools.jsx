@@ -33,7 +33,7 @@ export default function TravelTools() {
       <PageHeader icon={Wallet} title="Travel Tools" subtitle="Quick calculators and checklists. For per-trip tracking, open a trip in Saved Trips." />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
-          <div className="glass flex items-center gap-3 rounded-2xl p-4">
+          <div className="card flex items-center gap-3 rounded-2xl p-4">
             <label className="label mb-0 shrink-0" htmlFor="budget">Trip budget (USD)</label>
             <input id="budget" type="number" min="0" value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="input" />
           </div>
@@ -42,9 +42,9 @@ export default function TravelTools() {
         </div>
         <div className="space-y-6">
           <TravelChecklist items={checklist} onChange={setChecklist} />
-          <form onSubmit={(e) => { e.preventDefault(); setTipsFor(input.trim()); }} className="glass flex gap-2 rounded-2xl p-4">
+          <form onSubmit={(e) => { e.preventDefault(); setTipsFor(input.trim()); }} className="card flex gap-2 rounded-2xl p-4">
             <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Get AI tips for... e.g. Istanbul" className="input" />
-            <button className="btn-primary">Get tips</button>
+            <button className="btn-primary shrink-0">Get tips</button>
           </form>
           <TravelTips destination={tipsFor} />
         </div>

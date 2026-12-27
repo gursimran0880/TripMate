@@ -34,7 +34,7 @@ export default function PlaceSearch({ onSelect, placeholder = 'Search a city or 
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       <input
         value={query}
         onChange={(e) => {
@@ -52,18 +52,18 @@ export default function PlaceSearch({ onSelect, placeholder = 'Search a city or 
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="glass absolute z-30 mt-2 w-full overflow-hidden rounded-xl bg-ink-900/95"
+            className="card absolute shadow-lg shadow-leaf-900/10 z-30 mt-2 w-full overflow-hidden rounded-xl bg-white"
           >
             {results.map((r) => (
               <li key={r.id}>
                 <button
                   onMouseDown={() => choose(r)}
-                  className="flex w-full items-start gap-2 px-4 py-2.5 text-left text-sm hover:bg-white/5"
+                  className="flex w-full items-start gap-2 px-4 py-2.5 text-left text-sm hover:bg-mist"
                 >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
                   <span>
-                    <span className="text-white">{r.name}</span>
-                    <span className="block text-xs text-slate-500">{r.fullName}</span>
+                    <span className="text-ink">{r.name}</span>
+                    <span className="block text-xs text-muted">{r.fullName}</span>
                   </span>
                 </button>
               </li>
