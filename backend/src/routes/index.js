@@ -58,7 +58,7 @@ router.delete('/trips/:id', auth, validate({ params: s.idParam }), trips.remove)
 
 // ---------- One trip's map, weather, hotels and similar destinations ----------
 router.get('/trips/:id/map', auth, validate({ params: s.idParam }), tripPage.map);
-router.get('/trips/:id/weather', auth, validate({ params: s.idParam }), tripPage.weather);
+router.get('/trips/:id/center', auth, validate({ params: s.idParam }), tripPage.center);
 router.get('/trips/:id/hotels', auth, validate({ params: s.idParam }), tripPage.hotels);
 router.get('/trips/:id/similar', auth, validate({ params: s.idParam }), tripPage.similar);
 

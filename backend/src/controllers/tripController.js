@@ -4,7 +4,6 @@ import { generateJson } from '../services/geminiService.js';
 import { findHotels } from '../services/hotelService.js';
 import { similarTripsPrompt } from '../services/prompts.js';
 import { destinationCenter, itineraryStops } from '../services/tripMapService.js';
-import { getTripWeather } from '../services/tripWeatherService.js';
 import { AppError } from '../utils/AppError.js';
 import { createCache } from '../utils/cache.js';
 import { db, unwrap } from './db.js';
@@ -37,10 +36,10 @@ export async function map(req, res) {
   res.json({ center, stops: itinerary ? await itineraryStops(itinerary.plan, center, trip.destination) : [] });
 }
 
-// GET /api/trips/:id/weather -> one entry per trip day
-export async function weather(req, res) {
+// GET /api/trips/:id/center -> where the destination is (the browser loads the weather for it)
+export async function center(req, res) {
   const trip = await loadTrip(req);
-  res.json({ days: await getTripWeather(await requireCenter(trip), trip.start_date, trip.end_date) });
+  res.json({ center: await requireCenter(trip) });
 }
 
 // GET /api/trips/:id/hotels -> hotels near the destination, with links for the trip's dates

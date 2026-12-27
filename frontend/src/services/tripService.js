@@ -1,3 +1,4 @@
+import { getTripWeather } from '../lib/tripWeather';
 import { api } from './api';
 
 // Trips and saved places share the same REST shape, so one factory builds both.
@@ -12,7 +13,7 @@ export const tripService = {
   ...crud('/trips'),
   get: async (id) => (await api.get(`/trips/${id}`)).data.item,
   map: async (id) => (await api.get(`/trips/${id}/map`)).data,
-  weather: async (id) => (await api.get(`/trips/${id}/weather`)).data.days,
+  weather: async (trip) => getTripWeather((await api.get(`/trips/${trip.id}/center`)).data.center, trip.start_date, trip.end_date),
   hotels: async (id) => (await api.get(`/trips/${id}/hotels`)).data,
   similar: async (id) => (await api.get(`/trips/${id}/similar`)).data,
 };

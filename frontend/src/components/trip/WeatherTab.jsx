@@ -13,7 +13,7 @@ const NOTES = {
 };
 
 export default function WeatherTab({ trip }) {
-  const { data, loading, reload } = useAsync(() => tripService.weather(trip.id), [trip.id, trip.start_date, trip.end_date]);
+  const { data, loading, reload } = useAsync(() => tripService.weather(trip), [trip.id, trip.destination, trip.start_date, trip.end_date]);
 
   if (loading) return <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-44" />)}</div>;
   if (!data) return <button onClick={() => reload()} className="btn-ghost">Try loading the weather again</button>;

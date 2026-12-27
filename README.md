@@ -224,7 +224,7 @@ MAPBOX_TOKEN=
 | GET 🔒 | `/currency/convert?from=USD&to=INR&amount=100` | Conversion |
 | GET/POST 🔒 | `/trips` | List (`?status=`) / create |
 | PATCH/DELETE 🔒 | `/trips/:id` | Update (incl. checklist, expenses) / delete |
-| GET 🔒 | `/trips/:id/map`, `/weather`, `/hotels`, `/similar` | Data for a trip's tabs |
+| GET 🔒 | `/trips/:id/map`, `/center`, `/hotels`, `/similar` | Data for a trip's tabs |
 | GET/POST 🔒 | `/photos` | List (`?trip_id=`) / record uploaded photos |
 | POST 🔒 | `/photos/uploads`, `/photos/auto-sort`, `/photos/move`, `/photos/delete` | Upload links, sort by date, move, delete |
 | PATCH 🔒 | `/photos/:id` | Update the note |

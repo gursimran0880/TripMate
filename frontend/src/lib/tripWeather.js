@@ -1,15 +1,32 @@
-import { addDays, dateRange, lastYear, today } from '../utils/dates.js';
-import { createCache } from '../utils/cache.js';
-import { getJson } from '../utils/http.js';
+import { addDays, today } from './dates.js';
 
 // Weather for a trip's own dates, from Open-Meteo (no key; free for non-commercial use).
 // OpenWeather's free tier stops at 5 days, which is too short for planning ahead.
+// The browser asks Open-Meteo directly: its free limit is per IP address, and a server on shared
+// hosting can find that limit already used up by other people's apps.
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
 const FORECAST_DAYS = 14; // the API allows 16; stay inside it in every time zone
 const RECENT_DAYS = 60; // recent past days are still served by the forecast API
 
-const cached = createCache({ ttlMs: 60 * 60 * 1000 });
+function dateRange(start, end, max = 60) {
+  const out = [];
+  for (let d = start; d <= end && out.length < max; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+// The same calendar day one year earlier (29 Feb becomes 28 Feb).
+export function lastYear(date) {
+  const [y, m, d] = date.split('-');
+  return `${y - 1}-${m}-${m === '02' && d === '29' ? '28' : d}`;
+}
+
+async function getJson(url) {
+  const res = await fetch(url).catch(() => null);
+  if (res?.status === 429) throw new Error("The weather service has reached today's limit. Please try again tomorrow.");
+  if (!res?.ok) throw new Error("Couldn't load the weather. Please try again.");
+  return res.json();
+}
 
 // WMO weather codes -> the condition names the frontend already has themes for.
 export function describe(code) {
@@ -40,7 +57,7 @@ async function fetchDaily(source, { lat, lng }, start, end) {
   if (source === 'forecast') daily.push('precipitation_probability_max');
   const params = new URLSearchParams({ latitude: lat, longitude: lng, daily: daily.join(','), timezone: 'auto', start_date: start, end_date: end });
   const url = `${source === 'forecast' ? FORECAST_URL : ARCHIVE_URL}?${params}`;
-  const { daily: d } = await cached(url, () => getJson(url, 'Open-Meteo'));
+  const { daily: d } = await getJson(url);
   return new Map(d.time.map((time, i) => [time, Object.fromEntries(daily.map((key) => [key, d[key]?.[i]]))]));
 }
 
