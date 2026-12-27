@@ -5,7 +5,8 @@ export const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 
 const HEAD_START_MS = 10_000;
 const DEADLINE_MS = 55_000; // the frontend gives up after 60 seconds, or 75 for an itinerary, which first loads map data
-const TRY_NEXT = [404, 429, 500, 502, 503, 504]; // busy, over its limit or unavailable
+const BUSY = [500, 502, 503, 504]; // often works a moment later, so these get a second try
+const TRY_NEXT = [404, 429, ...BUSY]; // over its limit or unavailable
 
 /**
  * Run a Gemini request, bringing in the next model when the current one fails or is slow.
@@ -16,6 +17,7 @@ const TRY_NEXT = [404, 429, 500, 502, 503, 504]; // busy, over its limit or unav
  */
 export function withModelFallback(models, request, { headStartMs = HEAD_START_MS, deadlineMs = DEADLINE_MS } = {}) {
   const queue = [...new Set(models)];
+  const retried = new Set();
   const controller = new AbortController(); // cancels the slower models once there is an answer
 
   return new Promise((resolve, reject) => {
@@ -49,6 +51,10 @@ export function withModelFallback(models, request, { headStartMs = HEAD_START_MS
         console.warn(`⚠️  Gemini model ${model} failed with ${err.status}`);
         errors.push(err);
         running--;
+        if (BUSY.includes(err.status) && !retried.has(model)) {
+          retried.add(model);
+          queue.push(model);
+        }
         if (queue.length) startNext();
         else if (!running) finish(reject, allFailed(errors));
       }

@@ -52,6 +52,7 @@ export function Journey({ travel, origin, destination, currency }) {
               <div className="min-w-0 text-sm">
                 <p className="font-medium text-ink">{leg.from} <ArrowRight className="inline h-3.5 w-3.5 text-muted" aria-label="to" /> {leg.to}</p>
                 <p className="text-body">{join(leg.mode, leg.duration, cost(leg.estimatedCost, currency))}</p>
+                {leg.departs && leg.arrives && <p className="text-body">Leaves {leg.departs}. Arrives {leg.arrives}.</p>}
                 {leg.note && <p className="text-muted">{leg.note}</p>}
               </div>
             </li>
@@ -93,6 +94,7 @@ export function HotelPicks({ hotels, destination, currency, startDate, days, tra
               <p className="text-muted">{join(h.area, h.level)}</p>
               {h.pricePerNight > 0 && <p className="mt-1 text-body">About <span className="font-semibold text-leaf-700">{formatMoney(h.pricePerNight, currency)}</span> a night</p>}
               <p className="mb-3 mt-1 text-body">{h.reason}</p>
+              {h.onMap === false && <p className="mb-3 text-xs text-amber-900">Not found on our map. Check that it exists before you rely on it.</p>}
               <div className="mt-auto flex flex-wrap gap-2">
                 <a href={links.prices} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-2 text-xs">Live prices <ExternalLink className="h-3.5 w-3.5" /></a>
                 <a href={links.reviews} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-2 text-xs"><Star className="h-3.5 w-3.5" /> Reviews</a>

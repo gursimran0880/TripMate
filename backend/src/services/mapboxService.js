@@ -30,7 +30,7 @@ export async function geocode(query, { limit = 5, kind } = {}) {
 export async function searchPoi(query, near) {
   const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(query)}&proximity=${near.lng},${near.lat}&limit=1&language=en&access_token=${token()}`;
   const [f] = (await getJson(url, 'Mapbox search')).features;
-  return f ? { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } : null;
+  return f ? { name: f.properties.name, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } : null;
 }
 
 // Our friendly category names -> Mapbox Search Box category ids.

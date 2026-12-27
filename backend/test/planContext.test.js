@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { env } from '../src/config/env.js';
-import { planContext } from '../src/services/planContext.js';
+import { checkHotels, planContext } from '../src/services/planContext.js';
 
 test('hotels are looked up around a town, not in the middle of a state', async (t) => {
   env.mapboxToken = 'test';
@@ -20,4 +20,15 @@ test('hotels are looked up around a town, not in the middle of a state', async (
   assert.equal(town.hotels[0].address, 'Mall Road');
   type = 'region';
   assert.deepEqual((await planContext({ origin: 'Mumbai', destination: 'Goa' })).hotels, []);
+});
+
+test('suggested hotels are checked by name on the map', async (t) => {
+  env.mapboxToken = 'test';
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.includes('Broken')) return new Response('busy', { status: 500 });
+    return Response.json({ features: [{ properties: { name: 'Snow Valley Resorts Manali' }, geometry: { coordinates: [77, 32] } }] });
+  });
+  const hotels = [{ name: 'Made Up Palace' }, { name: 'Broken Inn' }, { name: 'The Snow Valley Resort' }];
+  const checked = await checkHotels(hotels, { lat: 32, lng: 77 }, 'Manali');
+  assert.deepEqual(checked, [{ name: 'The Snow Valley Resort', onMap: true }, { name: 'Made Up Palace', onMap: false }, { name: 'Broken Inn' }]);
 });

@@ -25,6 +25,15 @@ function weatherLine(d, i) {
   return `- Day ${i + 1}: ${d.description}, ${d.min} to ${d.max} °C${rain}${d.kind === 'typical' ? ' (same date last year)' : ''}`;
 }
 
+// "Day 1 = Friday 2027-02-12", so markets and closing days fall on the right weekday
+function calendar(startDate, days) {
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(`${startDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + i);
+    return `Day ${i + 1} = ${date.toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' })} ${date.toISOString().slice(0, 10)}`;
+  }).join(', ');
+}
+
 // Prompt that asks Gemini to return a structured itinerary as JSON.
 // `road` and `hotels` are facts from the map (see planContext.js); either can be missing.
 export function itineraryPrompt(
@@ -36,6 +45,7 @@ export function itineraryPrompt(
 Create a ${days}-day ${travelStyle} trip itinerary for ${destination},
 starting from ${origin} on ${startDate}, for ${travelers} traveller(s) with a TOTAL budget of ${budget} ${currency}.
 ${interests ? `Interests: ${interests}.` : ''}
+Calendar: ${calendar(startDate, days)}.
 ${road ? `The drive from ${origin} to ${destination} is ${road.distanceKm} km and about ${road.hours} hours without stops.` : ''}
 ${known.length ? `Weather at the destination:\n${known.join('\n')}` : ''}
 ${hotels.length ? `Hotels on the map near the centre: ${hotels.map((h) => [h.name, h.address].filter(Boolean).join(', ')).join('; ')}.` : ''}
@@ -44,10 +54,14 @@ Rules:
 - The ${days} days include the journey there and back. The traveller is at home until the morning of day 1 (${startDate}) and is
   home again by the end of day ${days}, or by the next morning if the way back is overnight. An overnight journey out leaves
   in the evening of day 1.
-- Days follow the real clock. While the traveller is on the way, that day's activities are the journey itself. Sightseeing starts
-  only after arrival and check-in, and stops in time for the way back.
+- Fill in "legs" first, with the day and time of day of each departure and arrival. "days" must agree with them: until the last
+  leg arrives, the only activity is the journey itself, with estimatedCost 0 because its cost is in "legs". Check-in and
+  sightseeing come after that. Example: a 12-hour overnight bus leaves on day 1 in the evening and arrives on day 2 in the
+  morning, so day 1 has only the journey and check-in is on day 2. The way back works the same.
+- Count hotel nights only between arrival and leaving.
+- Events and markets must fall on a weekday when they are really held.
 - "travel": find the best way from ${origin} to ${destination} for this budget, style and group. Compare the realistic modes
-  (flight, train, bus, car) and recommend one. "legs" is the whole one-way route in order, door to door, including changes and
+  (flight, train, bus, car) in "options", including the one you recommend. "legs" is the whole one-way route in order, door to door, including changes and
   the last stretch from the station or airport. Do not give names, numbers or exact departure times
   of flights, trains or buses. Use the same stations and airports everywhere in the plan.
 - "hotels": 4 real places to stay that you are confident exist, with at least 2 price levels that fit the budget, close to the
@@ -58,7 +72,7 @@ Rules:
 - Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
 - Keep the total estimated cost, including the journey both ways and the hotel, within the budget. If that isn't possible, say so in "summary".
 - All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
-- "dailyCost" is that day's activities, food and local transport, without the journey and the hotel. In "budgetBreakdown",
+- Give every activity and meal an estimatedCost. In "budgetBreakdown",
   "transport" includes the journey both ways and "accommodation" is the hotel for all nights.
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
@@ -72,7 +86,7 @@ Respond ONLY with JSON in exactly this shape:
   "travel": {
     "recommendedMode": string,
     "reason": string,
-    "legs": [ { "from": string, "to": string, "mode": string, "duration": string, "estimatedCost": number, "note": string } ],
+    "legs": [ { "from": string, "to": string, "mode": string, "departs": string (e.g. "Day 1, evening"), "arrives": string (e.g. "Day 2, morning"), "duration": string, "estimatedCost": number, "note": string } ],
     "returnTrip": string (one sentence: when to leave and how),
     "options": [ { "mode": string, "duration": string, "estimatedCost": number (one way), "note": string } ]
   },
@@ -85,8 +99,7 @@ Respond ONLY with JSON in exactly this shape:
         { "time": "Morning|Afternoon|Evening", "title": string, "place": string, "getThere": string, "description": string, "estimatedCost": number }
       ],
       "food": [ { "meal": "Breakfast|Lunch|Dinner", "suggestion": string, "estimatedCost": number } ],
-      "transport": string,
-      "dailyCost": number
+      "transport": string
     }
   ],
   "budgetBreakdown": { "accommodation": number, "food": number, "transport": number, "activities": number, "misc": number },

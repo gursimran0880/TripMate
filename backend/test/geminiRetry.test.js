@@ -54,6 +54,7 @@ test('when every model fails, the user gets a readable message', async () => {
   const busy = await run({ a: [1, 503], b: [1, 429] });
   assert.equal(busy.result.statusCode, 503);
   assert.match(busy.result.message, /very busy/);
+  assert.deepEqual(busy.started, ['a', 'b', 'a']); // busy gets a second try, over the limit doesn't
   const limit = await run({ a: [1, 429], b: [1, 429] });
   assert.equal(limit.result.statusCode, 429);
 });
