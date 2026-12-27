@@ -26,6 +26,8 @@ export const schemas = {
   }),
 
   itineraryInput: z.object({
+    origin: z.string().trim().min(2).max(100),
+    startDate: z.iso.date(),
     destination: z.string().trim().min(2).max(100),
     days: z.coerce.number().int().min(1).max(14),
     budget: z.coerce.number().positive(),
@@ -33,6 +35,20 @@ export const schemas = {
     travelStyle: z.enum(travelStyles),
     travelers: z.coerce.number().int().min(1).max(20).default(1),
     interests: z.string().max(300).optional(),
+    // One entry per trip day, loaded by the browser
+    weather: z
+      .array(
+        z.object({
+          kind: z.enum(['forecast', 'typical', 'recorded']),
+          description: z.string().max(60),
+          min: z.number().nullable(),
+          max: z.number().nullable(),
+          rainChance: z.number().nullable(),
+          rainMm: z.number().nullable(),
+        }),
+      )
+      .max(14)
+      .optional(),
   }),
 
   weather: z
@@ -123,7 +139,7 @@ export const schemas = {
 };
 
 // Saving an itinerary = the original form inputs + the AI-generated plan object.
-schemas.itinerarySave = schemas.itineraryInput.extend({ plan: z.record(z.string(), z.any()) });
+schemas.itinerarySave = schemas.itineraryInput.omit({ origin: true, startDate: true, weather: true }).extend({ plan: z.record(z.string(), z.any()) });
 
 // For PATCH-style updates every field becomes optional. Fields with a default need the plain
 // type here: zod fills defaults in even when the field is missing, which would reset saved values.

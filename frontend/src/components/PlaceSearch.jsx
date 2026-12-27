@@ -109,7 +109,7 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
             aria-label="Suggestions"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: 'none' }} // a fading list must not catch the next click
             onMouseDown={(e) => e.preventDefault()} // keep the focus, so the list stays open until the click lands
             className="card absolute shadow-lg shadow-leaf-900/10 z-30 mt-2 w-full overflow-hidden rounded-xl bg-white"
           >

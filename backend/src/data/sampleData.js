@@ -20,6 +20,23 @@ export const SAMPLE_ITINERARY = {
   summary: 'A relaxed mix of beaches, Portuguese heritage and Goan food, grouped by area to keep travel short. (Demo data: add GEMINI_API_KEY for real AI plans.)',
   currency: 'USD',
   totalEstimatedCost: 420,
+  travel: {
+    recommendedMode: 'Flight',
+    reason: 'The quickest way for a short trip.',
+    legs: [
+      { from: 'Home', to: 'Goa airport', mode: 'Flight', duration: '2 h', estimatedCost: 50, note: 'Book early for lower fares.' },
+      { from: 'Goa airport', to: 'Calangute', mode: 'Taxi', duration: '1 h', estimatedCost: 15, note: 'Use the prepaid counter.' },
+    ],
+    returnTrip: 'Fly back in the evening of the last day.',
+    options: [
+      { mode: 'Flight', duration: '2 h', estimatedCost: 50, note: 'Fastest' },
+      { mode: 'Train', duration: '12 h', estimatedCost: 15, note: 'Cheapest' },
+    ],
+  },
+  hotels: [
+    { name: 'Heritage Panjim Inn', area: 'Fontainhas', level: 'Mid-range', pricePerNight: 60, reason: 'Close to the old quarter.' },
+    { name: 'Backpackers Nest Hostel', area: 'Anjuna', level: 'Budget', pricePerNight: 15, reason: 'Near the beach and nightlife.' },
+  ],
   days: [
     {
       day: 1, theme: 'North Goa beaches',

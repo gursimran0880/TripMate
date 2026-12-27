@@ -25,7 +25,7 @@ export default function ItineraryView() {
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div>
           <div className="card mb-4 rounded-2xl p-4"><AddToTrips itinerary={data} /></div>
-          <ItineraryDetail plan={data.plan} />
+          <ItineraryDetail plan={data.plan} destination={data.destination} travelers={data.travelers} />
         </div>
         <div className="space-y-6">
           <TravelTips destination={data.destination} />

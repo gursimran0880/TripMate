@@ -1,6 +1,8 @@
 import { env } from '../config/env.js';
 import { SAMPLE_ITINERARY } from '../data/sampleData.js';
 import { generateJson } from '../services/geminiService.js';
+import { planContext } from '../services/planContext.js';
+import { cleanPlan } from '../services/planParts.js';
 import { itineraryPrompt } from '../services/prompts.js';
 import { AppError } from '../utils/AppError.js';
 import { db, unwrap } from './db.js';
@@ -8,9 +10,12 @@ import { db, unwrap } from './db.js';
 // POST /api/itineraries/generate -> AI plan (not saved yet, so users can preview first)
 export async function generateItinerary(req, res) {
   const input = req.valid.body;
-  if (!env.geminiKey) return res.json({ plan: SAMPLE_ITINERARY, demo: true });
-  const plan = await generateJson(itineraryPrompt(input));
-  res.json({ plan });
+  const { origin, startDate } = input;
+  if (!env.geminiKey) return res.json({ plan: { ...SAMPLE_ITINERARY, origin, startDate }, demo: true });
+  const plan = await generateJson(itineraryPrompt(input, await planContext(input)));
+  if (!Array.isArray(plan?.days)) throw new AppError('AI returned an unreadable response, please try again', 502);
+  // Kept inside the plan, so a saved itinerary can still show its route and weather
+  res.json({ plan: { ...cleanPlan(plan), origin, startDate } });
 }
 
 // POST /api/itineraries -> save a generated plan

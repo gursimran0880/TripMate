@@ -20,16 +20,38 @@ Style:
 - If the question is not travel-related, politely steer back to travel.
 `.trim();
 
+function weatherLine(d, i) {
+  const rain = d.rainChance != null ? `, ${d.rainChance}% chance of rain` : d.rainMm != null ? `, ${d.rainMm} mm rain` : '';
+  return `- Day ${i + 1}: ${d.description}, ${d.min} to ${d.max} °C${rain}${d.kind === 'typical' ? ' (same date last year)' : ''}`;
+}
+
 // Prompt that asks Gemini to return a structured itinerary as JSON.
-export function itineraryPrompt({ destination, days, budget, currency, travelStyle, travelers, interests }) {
+// `road` and `hotels` are facts from the map (see planContext.js); either can be missing.
+export function itineraryPrompt(
+  { origin, destination, startDate, days, budget, currency, travelStyle, travelers, interests, weather },
+  { road, hotels = [] } = {},
+) {
+  const known = (weather || []).map((d, i) => (d.max == null ? null : weatherLine(d, i))).filter(Boolean);
   return `
-Create a ${days}-day ${travelStyle} trip itinerary for ${destination}
-for ${travelers} traveller(s) with a TOTAL budget of ${budget} ${currency}.
+Create a ${days}-day ${travelStyle} trip itinerary for ${destination},
+starting from ${origin} on ${startDate}, for ${travelers} traveller(s) with a TOTAL budget of ${budget} ${currency}.
 ${interests ? `Interests: ${interests}.` : ''}
+${road ? `The drive from ${origin} to ${destination} is ${road.distanceKm} km and about ${road.hours} hours without stops.` : ''}
+${known.length ? `Weather at the destination:\n${known.join('\n')}` : ''}
+${hotels.length ? `Hotels on the map near the centre: ${hotels.map((h) => h.name).join('; ')}.` : ''}
 
 Rules:
-- Group nearby places on the same day to minimise transit.
-- Keep the total estimated cost within the budget; costs are in ${currency}.
+- The ${days} days include the journey there and back. Leave time for it on the first and last day.
+- "travel": find the best way from ${origin} to ${destination} for this budget, style and group. Compare the realistic modes
+  (flight, train, bus, car) and recommend one. "legs" is the whole one-way route in order, door to door, including changes and
+  the last stretch from the station or airport. Do not invent flight, train or bus numbers or exact departure times.
+- "hotels": 4 real places to stay that you are confident exist, with at least 2 price levels that fit the budget, close to the
+  planned sights. Use the hotels listed above only when they suit.
+- Order each day's activities as the shortest sensible route. "getThere" says how to reach the activity from the previous place,
+  with the best mode and time, e.g. "Taxi, 20 min".
+- Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
+- Keep the total estimated cost, including the journey both ways and the hotel, within the budget. If that isn't possible, say so in "summary".
+- All costs are in ${currency} for the whole group, except "pricePerNight", which is for one room.
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
 
@@ -39,12 +61,20 @@ Respond ONLY with JSON in exactly this shape:
   "summary": string,
   "currency": "${currency}",
   "totalEstimatedCost": number,
+  "travel": {
+    "recommendedMode": string,
+    "reason": string,
+    "legs": [ { "from": string, "to": string, "mode": string, "duration": string, "estimatedCost": number, "note": string } ],
+    "returnTrip": string (one sentence: when to leave and how),
+    "options": [ { "mode": string, "duration": string, "estimatedCost": number (one way), "note": string } ]
+  },
+  "hotels": [ { "name": string, "area": string, "level": "Budget|Mid-range|Luxury", "pricePerNight": number, "reason": string } ],
   "days": [
     {
       "day": number,
       "theme": string,
       "activities": [
-        { "time": "Morning|Afternoon|Evening", "title": string, "place": string, "description": string, "estimatedCost": number }
+        { "time": "Morning|Afternoon|Evening", "title": string, "place": string, "getThere": string, "description": string, "estimatedCost": number }
       ],
       "food": [ { "meal": "Breakfast|Lunch|Dinner", "suggestion": string, "estimatedCost": number } ],
       "transport": string,

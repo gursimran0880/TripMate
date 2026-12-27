@@ -10,12 +10,19 @@ import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
 import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
-import { tripLength } from '../lib/dates';
+import { today, tripLength } from '../lib/dates';
 import { itineraryService } from '../services/itineraryService';
 import { tripService } from '../services/tripService';
+import { weatherService } from '../services/weatherService';
 import { useAuthStore, useHomeCurrency } from '../store/authStore';
 
-const EMPTY_FORM = { destination: '', days: 3, budget: '', currency: '', travelStyle: '', travelers: 1, interests: '' };
+const EMPTY_FORM = { origin: '', destination: '', startDate: '', days: 3, budget: '', currency: '', travelStyle: '', travelers: 1, interests: '' };
+
+// The AI plans around the weather, but a plan without it is better than no plan.
+function weatherOrNothing({ destination, startDate, days }) {
+  const tooSlow = new Promise((resolve) => setTimeout(resolve, 6000));
+  return Promise.race([weatherService.forTrip(destination, startDate, Number(days)), tooSlow]).catch(() => undefined);
+}
 
 export default function Planner() {
   const [params] = useSearchParams();
@@ -39,6 +46,7 @@ export default function Planner() {
         setForm((f) => ({
           ...f,
           destination: trip.destination,
+          startDate: trip.start_date,
           days: Math.min(tripLength(trip), 14),
           budget: Number(trip.budget) || f.budget,
           currency: trip.currency,
@@ -57,7 +65,7 @@ export default function Planner() {
     setSaved(null);
     setPlanned(form);
     try {
-      const { plan: result, demo } = await itineraryService.generate(form);
+      const { plan: result, demo } = await itineraryService.generate({ ...form, weather: await weatherOrNothing(form) });
       setPlan(result);
       toast.success(demo ? 'Showing a demo plan (no Gemini key on the server)' : 'Your itinerary is ready ✨');
     } catch (err) {
@@ -98,19 +106,27 @@ export default function Planner() {
 
   return (
     <>
-      <PageHeader icon={Sparkles} title="AI Itinerary Planner" subtitle="Tell us the basics. Gemini builds a day-by-day plan within your budget." />
+      <PageHeader icon={Sparkles} title="AI Itinerary Planner" subtitle="Tell us the basics. You get the route, hotels, weather and a day-by-day plan in one place." />
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* ---------- Form ---------- */}
         <Card className="h-fit lg:sticky lg:top-8">
           <form onSubmit={generate} className="space-y-4">
             <div>
+              <label className="label" htmlFor="origin">Starting from</label>
+              <PlaceSearch id="origin" required minLength={2} maxLength={100} destinationsOnly value={form.origin} onChange={(origin) => set('origin', origin)} placeholder="e.g. Delhi, India" />
+            </div>
+            <div>
               <label className="label" htmlFor="destination">Destination</label>
               <PlaceSearch id="destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => set('destination', destination)} placeholder="e.g. Lisbon, Portugal" />
             </div>
+            <div>
+              <label className="label" htmlFor="start-date">Leaving on</label>
+              <input id="start-date" type="date" required min={tripId ? undefined : today()} value={form.startDate} onChange={update('startDate')} className="input" />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label" htmlFor="days">Days</label>
+                <label className="label" htmlFor="days">Days, with travel</label>
                 <input id="days" type="number" min="1" max="14" required value={form.days} onChange={update('days')} className="input" />
               </div>
               <div>
@@ -166,7 +182,7 @@ export default function Planner() {
           <AnimatePresence mode="wait">
             {status === 'generating' && (
               <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card rounded-2xl">
-                <Loader label="Building your trip. This usually takes 15 to 40 seconds." />
+                <Loader label="Building your trip. This usually takes 20 to 50 seconds." />
               </motion.div>
             )}
             {!plan && status !== 'generating' && (
@@ -193,7 +209,7 @@ export default function Planner() {
                   )}
                   <button onClick={startOver} className="btn-ghost"><RotateCcw className="h-4 w-4" /> Plan another trip</button>
                 </div>
-                <ItineraryDetail plan={plan} />
+                <ItineraryDetail plan={plan} destination={planned.destination} travelers={planned.travelers} />
               </motion.div>
             )}
           </AnimatePresence>
