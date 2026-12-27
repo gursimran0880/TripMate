@@ -1,40 +1,64 @@
 import { AppError } from '../utils/AppError.js';
 
-// Tried in order after the main model (GEMINI_MODEL) when it is busy.
+// Used in order after the main model (GEMINI_MODEL). The last one is the fastest.
 export const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 
-const RETRY_DELAY_MS = 1500;
-const DEADLINE_MS = 50_000; // the frontend gives up after 60 seconds
-const BUSY = [500, 502, 503, 504]; // often clears in a moment, so the same model gets a second try
-const UNAVAILABLE = [404, 429]; // this model can't be used now, so go straight to the next one
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const HEAD_START_MS = 10_000;
+const DEADLINE_MS = 55_000; // the frontend gives up after 60 seconds
+const TRY_NEXT = [404, 429, 500, 502, 503, 504]; // busy, over its limit or unavailable
 
 /**
- * Run a Gemini request, retrying once and then moving to the next model when Gemini is overloaded.
+ * Run a Gemini request, bringing in the next model when the current one fails or is slow.
+ * An overloaded model can take 30 seconds to say so, so a slow model keeps running while the
+ * next one starts, and the first answer wins.
  * @param {string[]} models model names, best first
  * @param {(model: string, signal: AbortSignal) => Promise<any>} request
  */
-export async function withModelFallback(models, request, { delayMs = RETRY_DELAY_MS, deadlineMs = DEADLINE_MS } = {}) {
-  const signal = AbortSignal.timeout(deadlineMs);
-  let lastError;
+export function withModelFallback(models, request, { headStartMs = HEAD_START_MS, deadlineMs = DEADLINE_MS } = {}) {
+  const queue = [...new Set(models)];
+  const controller = new AbortController(); // cancels the slower models once there is an answer
 
-  for (const model of new Set(models)) {
-    for (let attempt = 1; attempt <= 2 && !signal.aborted; attempt++) {
+  return new Promise((resolve, reject) => {
+    let running = 0;
+    let headStart;
+    const errors = [];
+
+    const finish = (settle, value) => {
+      clearTimeout(headStart);
+      clearTimeout(deadline);
+      settle(value);
+      controller.abort();
+    };
+    const deadline = setTimeout(
+      () => finish(reject, new AppError('The AI took too long to answer. Please try again.', 504)),
+      deadlineMs,
+    );
+
+    const startNext = async () => {
+      clearTimeout(headStart);
+      const model = queue.shift();
+      if (!model) return;
+      if (queue.length) headStart = setTimeout(startNext, headStartMs);
+      running++;
       try {
-        return await request(model, signal);
+        const response = await request(model, controller.signal);
+        if (!controller.signal.aborted) finish(resolve, response);
       } catch (err) {
-        if (signal.aborted) break;
-        if (!BUSY.includes(err.status) && !UNAVAILABLE.includes(err.status)) throw err;
-        lastError = err;
-        console.warn(`⚠️  Gemini model ${model} failed with ${err.status} (attempt ${attempt})`);
-        if (UNAVAILABLE.includes(err.status)) break;
-        if (attempt === 1) await wait(delayMs);
+        if (controller.signal.aborted) return;
+        if (!TRY_NEXT.includes(err.status)) return finish(reject, err);
+        console.warn(`⚠️  Gemini model ${model} failed with ${err.status}`);
+        errors.push(err);
+        running--;
+        if (queue.length) startNext();
+        else if (!running) finish(reject, allFailed(errors));
       }
-    }
-  }
+    };
+    startNext();
+  });
+}
 
-  if (signal.aborted) throw new AppError('The AI took too long to answer. Please try again.', 504);
-  if (lastError.status === 429) throw new AppError('The AI usage limit has been reached. Please try again later.', 429);
-  throw new AppError('The AI is very busy right now. Please try again in a minute.', 503);
+function allFailed(errors) {
+  return errors.every((e) => e.status === 429)
+    ? new AppError('The AI usage limit has been reached. Please try again later.', 429)
+    : new AppError('The AI is very busy right now. Please try again in a minute.', 503);
 }

@@ -2,46 +2,70 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withModelFallback } from '../src/services/geminiRetry.js';
 
-const fail = (status) => Object.assign(new Error(`status ${status}`), { status });
-
-// Runs the request against a list of outcomes (an error status, or 'ok') and records the models used.
-async function run(outcomes, options) {
-  const used = [];
-  const result = withModelFallback(['a', 'b'], async (model) => {
-    used.push(model);
-    const outcome = outcomes.shift();
-    if (outcome !== 'ok') throw fail(outcome);
-    return model;
-  }, { delayMs: 1, ...options });
-  return { used, result: await result.catch((err) => err) };
+// Each model gets [milliseconds, 'ok' or an error status]. Records which models started and which were cancelled.
+async function run(plan, options) {
+  const started = [];
+  const cancelled = [];
+  const request = (model, signal) =>
+    new Promise((resolve, reject) => {
+      started.push(model);
+      const [ms, outcome] = plan[model];
+      const timer = setTimeout(
+        () => (outcome === 'ok' ? resolve(model) : reject(Object.assign(new Error('failed'), { status: outcome }))),
+        ms,
+      );
+      signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        cancelled.push(model);
+        reject(signal.reason);
+      });
+    });
+  const result = await withModelFallback(Object.keys(plan), request, { headStartMs: 50, deadlineMs: 1000, ...options }).catch((e) => e);
+  return { result, started, cancelled };
 }
 
-test('a busy model is retried once, then the next model is used', async () => {
-  assert.deepEqual(await run([503, 'ok']), { used: ['a', 'a'], result: 'a' });
-  assert.deepEqual(await run([503, 503, 'ok']), { used: ['a', 'a', 'b'], result: 'b' });
+test('a main model that answers in time is the only one used', async () => {
+  const { result, started } = await run({ a: [10, 'ok'], b: [10, 'ok'] });
+  assert.equal(result, 'a');
+  assert.deepEqual(started, ['a']);
 });
 
-test('a model that is over its limit or missing is skipped straight away', async () => {
-  assert.deepEqual(await run([429, 'ok']), { used: ['a', 'b'], result: 'b' });
-  assert.deepEqual(await run([404, 'ok']), { used: ['a', 'b'], result: 'b' });
+test('a model that fails is replaced straight away', async () => {
+  for (const status of [503, 429, 404]) {
+    const { result, started } = await run({ a: [1, status], b: [1, 'ok'] }, { headStartMs: 900 });
+    assert.equal(result, 'b');
+    assert.deepEqual(started, ['a', 'b']);
+  }
 });
 
-test('when every model is busy, the user gets a readable message', async () => {
-  const { used, result } = await run([503, 503, 503, 503]);
-  assert.deepEqual(used, ['a', 'a', 'b', 'b']);
-  assert.equal(result.statusCode, 503);
-  assert.match(result.message, /very busy/);
+test('a model that is slow to fail does not hold up the others', async () => {
+  const { result, cancelled } = await run({ a: [600, 503], b: [800, 'ok'], c: [20, 'ok'] });
+  assert.equal(result, 'c');
+  assert.ok(cancelled.includes('a') && cancelled.includes('b'));
 });
 
-test('other errors, such as a wrong API key, are not retried', async () => {
-  const { used, result } = await run([400]);
-  assert.deepEqual(used, ['a']);
+test('a slow main model can still win', async () => {
+  const { result, started } = await run({ a: [80, 'ok'], b: [500, 'ok'] });
+  assert.equal(result, 'a');
+  assert.deepEqual(started, ['a', 'b']);
+});
+
+test('when every model fails, the user gets a readable message', async () => {
+  const busy = await run({ a: [1, 503], b: [1, 429] });
+  assert.equal(busy.result.statusCode, 503);
+  assert.match(busy.result.message, /very busy/);
+  const limit = await run({ a: [1, 429], b: [1, 429] });
+  assert.equal(limit.result.statusCode, 429);
+});
+
+test('other errors, such as a wrong API key, stop at once', async () => {
+  const { result, started } = await run({ a: [1, 400], b: [1, 'ok'] });
   assert.equal(result.status, 400);
+  assert.deepEqual(started, ['a']);
 });
 
 test('it stops at the deadline', async () => {
-  const hang = (_model, signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
-  const keepAlive = setTimeout(() => {}, 1000);
-  await assert.rejects(withModelFallback(['a', 'b'], hang, { deadlineMs: 20 }), { statusCode: 504 });
-  clearTimeout(keepAlive);
+  const { result, cancelled } = await run({ a: [900, 'ok'], b: [900, 'ok'] }, { deadlineMs: 100 });
+  assert.equal(result.statusCode, 504);
+  assert.deepEqual(cancelled, ['a', 'b']);
 });
