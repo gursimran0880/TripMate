@@ -4,7 +4,7 @@
 
 // System prompt for the chatbot: defines the assistant's personality and rules.
 export const TRAVEL_GUIDE_PROMPT = `
-You are "TravelAI", a friendly, expert travel guide.
+You are "TripMate", a friendly, expert travel guide.
 
 Your goals:
 1. Give practical, specific suggestions (real place names, neighbourhoods, dishes, transport options).
@@ -60,6 +60,14 @@ Respond ONLY with JSON in exactly this shape:
 export function tipsPrompt(destination) {
   return `Give 6 short, practical travel tips for visiting ${destination}: cover money, transport, food, safety, culture and one hidden gem.
 Respond ONLY with JSON: { "tips": [ { "category": string, "tip": string } ] }`;
+}
+
+export function similarTripsPrompt({ destination, style, plan, visited }) {
+  const themes = (plan?.days || []).map((d) => d.theme).filter(Boolean).slice(0, 7).join('; ');
+  return `A traveller has a trip to ${destination}.${style ? ` Their style: ${style}.` : ''}${themes ? ` What they do there: ${themes}.` : ''}
+Suggest 5 other destinations with a similar feel (landscape, culture, activities or cost). Include at least one cheaper option.
+Do NOT suggest any of these: ${[destination, ...visited].join(', ')}.
+Respond ONLY with JSON: { "recommendations": [ { "destination": string, "country": string, "reason": string (say what makes it similar), "bestTimeToVisit": string, "estimatedDailyBudgetUSD": number } ] }`;
 }
 
 export function recommendationsPrompt({ favorites, style, budget }) {

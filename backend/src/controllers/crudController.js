@@ -12,6 +12,12 @@ export function crudController(table, { orderBy = 'created_at', ascending = fals
       res.json({ items: unwrap(await query) });
     },
 
+    async get(req, res) {
+      const item = unwrap(await db().from(table).select('*').eq('id', req.params.id).eq('user_id', req.user.id).maybeSingle());
+      if (!item) throw new AppError('Not found', 404);
+      res.json({ item });
+    },
+
     async create(req, res) {
       const item = unwrap(await db().from(table).insert({ ...req.valid.body, user_id: req.user.id }).select().single());
       res.status(201).json({ item });

@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Outlet, useLocation } from 'react-router-dom';
+import BottomNav from '../components/BottomNav';
 import FloatingChat from '../components/FloatingChat';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
@@ -12,19 +13,18 @@ export default function AppLayout() {
       <Sidebar />
       <div className="lg:pl-64">
         <Navbar />
-        <AnimatePresence mode="wait">
-          <motion.main
-            key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8"
-          >
-            <Outlet />
-          </motion.main>
-        </AnimatePresence>
+        {/* No exit animation: the leaving page would briefly mount the next one, loading its data twice */}
+        <motion.main
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:py-8"
+        >
+          <Outlet />
+        </motion.main>
       </div>
+      <BottomNav />
       <FloatingChat />
     </div>
   );

@@ -27,7 +27,7 @@ export default function ChatMessage({ role, content, onSpeak }) {
         {!isUser && onSpeak && (
           <button
             onClick={() => onSpeak(content)}
-            className="absolute -right-8 top-1 rounded-md p-1 text-slate-500 opacity-0 transition hover:text-white group-hover:opacity-100"
+            className="absolute -right-8 top-1 rounded-md p-1 text-slate-500 transition hover:text-white lg:opacity-0 lg:group-hover:opacity-100"
             title="Read aloud"
             aria-label="Read aloud"
           >

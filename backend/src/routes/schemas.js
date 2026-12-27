@@ -61,8 +61,6 @@ export const schemas = {
       destination: z.string().trim().min(2).optional(),
       lat: lat.optional(),
       lng: lng.optional(),
-      maxPrice: z.coerce.number().positive().optional(),
-      minRating: z.coerce.number().min(0).max(5).optional(),
     })
     .refine((q) => q.destination || (q.lat != null && q.lng != null), 'Provide destination or lat & lng'),
 
@@ -72,6 +70,12 @@ export const schemas = {
 
   trip: z.object({
     destination: z.string().trim().min(2).max(100),
+    currency: currency.optional(),
+    // The hotel picked for this trip
+    stay: z
+      .object({ id: z.string().max(200), name: z.string().max(200), address: z.string().max(300), lat, lng })
+      .nullable()
+      .optional(),
     start_date: z.iso.date(),
     end_date: z.iso.date(),
     itinerary_id: z.uuid().nullable().optional(),
@@ -94,12 +98,34 @@ export const schemas = {
     image_url: z.url().optional(),
     notes: z.string().max(500).optional(),
   }),
+  // ---------- Photo diary ----------
+  photoUploads: z.object({ count: z.number().int().min(1).max(20) }),
+  photoCreate: z.object({
+    photos: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          trip_id: z.uuid().nullable().optional(), // leave out to sort by date
+          taken_at: z.iso.datetime({ local: true }).nullable().optional(), // camera's local time, no zone
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+        }),
+      )
+      .min(1)
+      .max(20),
+  }),
+  photoQuery: z.object({ trip_id: z.uuid().optional() }),
+  photoUpdate: z.object({ caption: z.string().max(1000) }),
+  photoMove: z.object({ ids: z.array(z.uuid()).min(1).max(200), trip_id: z.uuid().nullable() }),
+  photoDelete: z.object({ ids: z.array(z.uuid()).min(1).max(200) }),
+
   placeQuery: z.object({ category: placeCategory.optional() }),
 };
 
 // Saving an itinerary = the original form inputs + the AI-generated plan object.
 schemas.itinerarySave = schemas.itineraryInput.extend({ plan: z.record(z.string(), z.any()) });
 
-// For PATCH-style updates every field becomes optional.
-schemas.tripUpdate = schemas.trip.partial();
-schemas.placeUpdate = schemas.place.partial();
+// For PATCH-style updates every field becomes optional. Fields with a default need the plain
+// type here: zod fills defaults in even when the field is missing, which would reset saved values.
+schemas.tripUpdate = schemas.trip.extend({ status: tripStatus }).partial();
+schemas.placeUpdate = schemas.place.extend({ category: placeCategory }).partial();

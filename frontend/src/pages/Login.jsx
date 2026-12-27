@@ -52,7 +52,7 @@ export default function Login() {
       <GoogleButton />
 
       <p className="mt-6 text-center text-sm text-slate-400">
-        New to TravelAI? <Link to="/signup" className="font-medium text-violet-300 hover:underline">Create an account</Link>
+        New to TripMate? <Link to="/signup" className="font-medium text-violet-300 hover:underline">Create an account</Link>
       </p>
     </AuthLayout>
   );

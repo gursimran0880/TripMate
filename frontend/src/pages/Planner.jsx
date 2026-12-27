@@ -1,19 +1,22 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarPlus, Save, Sparkles, Wand2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
 import { ItineraryDetail } from '../components/ItineraryCard';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
-import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
+import { CURRENCIES, DEFAULT_CHECKLIST, TRAVEL_STYLES } from '../data/sample';
+import { addDays, tripLength } from '../lib/dates';
+import { uid } from '../lib/format';
 import { itineraryService } from '../services/itineraryService';
 import { tripService } from '../services/tripService';
 
 export default function Planner() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const tripId = params.get('trip'); // set when planning for a trip that already exists
   const [form, setForm] = useState({
     destination: params.get('destination') || '',
     days: 3,
@@ -27,6 +30,22 @@ export default function Planner() {
   const [savedId, setSavedId] = useState(null);
   const [startDate, setStartDate] = useState('');
   const [status, setStatus] = useState('idle'); // idle | generating | saving
+
+  useEffect(() => {
+    if (!tripId) return;
+    tripService
+      .get(tripId)
+      .then((trip) =>
+        setForm((f) => ({
+          ...f,
+          destination: trip.destination,
+          days: Math.min(tripLength(trip), 14),
+          budget: Number(trip.budget) || f.budget,
+          currency: trip.currency,
+        })),
+      )
+      .catch((err) => toast.error(err.message));
+  }, [tripId]);
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
@@ -50,6 +69,11 @@ export default function Planner() {
     setStatus('saving');
     try {
       const saved = await itineraryService.save(form, plan);
+      if (tripId) {
+        await tripService.update(tripId, { itinerary_id: saved.id });
+        toast.success('Plan added to your trip');
+        return navigate(`/trips/${tripId}`);
+      }
       setSavedId(saved.id);
       toast.success('Itinerary saved');
     } catch (err) {
@@ -62,18 +86,18 @@ export default function Planner() {
   // Turn the saved itinerary into a dated trip on the "Saved Trips" page.
   const addToTrips = async () => {
     if (!startDate) return toast.error('Pick a start date first');
-    const end = new Date(startDate);
-    end.setDate(end.getDate() + Number(form.days) - 1);
     try {
-      await tripService.create({
+      const trip = await tripService.create({
         destination: form.destination,
         start_date: startDate,
-        end_date: end.toISOString().slice(0, 10),
+        end_date: addDays(startDate, Number(form.days) - 1),
         itinerary_id: savedId,
         budget: Number(form.budget),
+        currency: form.currency,
+        checklist: DEFAULT_CHECKLIST.map((text) => ({ id: uid(), text, done: false })),
       });
       toast.success('Trip added!');
-      navigate('/trips');
+      navigate(`/trips/${trip.id}`);
     } catch (err) {
       toast.error(err.message);
     }
@@ -166,7 +190,7 @@ export default function Planner() {
                 <div className="glass mb-4 flex flex-wrap items-center gap-3 rounded-2xl p-4">
                   {!savedId ? (
                     <button onClick={save} disabled={status === 'saving'} className="btn-primary">
-                      <Save className="h-4 w-4" /> {status === 'saving' ? 'Saving...' : 'Save itinerary'}
+                      <Save className="h-4 w-4" /> {status === 'saving' ? 'Saving...' : tripId ? 'Add to my trip' : 'Save itinerary'}
                     </button>
                   ) : (
                     <>

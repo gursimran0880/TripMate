@@ -20,6 +20,13 @@ export async function geocode(query, limit = 5) {
   }));
 }
 
+// Best match for a named sight or venue near a point (Search Box API; Geocoding v6 has no points of interest).
+export async function searchPoi(query, near) {
+  const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(query)}&proximity=${near.lng},${near.lat}&limit=1&language=en&access_token=${token()}`;
+  const [f] = (await getJson(url, 'Mapbox search')).features;
+  return f ? { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } : null;
+}
+
 // Our friendly category names -> Mapbox Search Box category ids.
 const CATEGORY_MAP = {
   hotels: 'hotel',

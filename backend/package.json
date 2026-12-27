@@ -1,15 +1,16 @@
 {
-  "name": "travelai-backend",
+  "name": "tripmate-backend",
   "version": "1.0.0",
-  "description": "Express API for TravelAI (Gemini, OpenWeather, Mapbox, Supabase)",
+  "description": "Express API for TripMate (Gemini, OpenWeather, Mapbox, Supabase)",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

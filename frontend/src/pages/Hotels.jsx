@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import EmptyState from '../components/EmptyState';
 import GlassCard from '../components/GlassCard';
-import HotelCard from '../components/HotelCard';
+import HotelCard, { DemoNote } from '../components/HotelCard';
 import { Skeleton } from '../components/Loader';
 import MapView from '../components/MapView';
 import PageHeader from '../components/PageHeader';
@@ -12,24 +12,14 @@ import { hotelService } from '../services/hotelService';
 import { placeService } from '../services/tripService';
 
 export default function Hotels() {
-  const [place, setPlace] = useState(null);
-  const [filters, setFilters] = useState({ maxPrice: 250, minRating: 0 });
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [focus, setFocus] = useState(null); // hotel shown on the map
 
-  const search = async (target = place, f = filters) => {
-    if (!target) return toast.error('Choose a destination first');
+  const search = async (place) => {
     setLoading(true);
     try {
-      setData(
-        await hotelService.search({
-          lat: target.lat,
-          lng: target.lng,
-          maxPrice: f.maxPrice,
-          minRating: f.minRating || undefined,
-        }),
-      );
+      setData(await hotelService.search({ lat: place.lat, lng: place.lng }));
       setFocus(null);
     } catch (err) {
       toast.error(err.message);
@@ -40,7 +30,7 @@ export default function Hotels() {
 
   const save = async (hotel) => {
     try {
-      await placeService.create({ name: hotel.name, address: hotel.address, lat: hotel.lat, lng: hotel.lng, category: 'hotels', image_url: hotel.image });
+      await placeService.create({ name: hotel.name, address: hotel.address, lat: hotel.lat, lng: hotel.lng, category: 'hotels' });
       toast.success('Hotel bookmarked');
     } catch (err) {
       toast.error(err.message);
@@ -48,52 +38,32 @@ export default function Hotels() {
   };
 
   const markers = useMemo(
-    () => (data?.hotels || []).map((h) => ({ ...h, title: h.name, subtitle: `$${h.pricePerNight}/night · ★ ${h.rating}`, category: 'hotels' })),
+    () => (data?.hotels || []).map((h) => ({ ...h, title: h.name, subtitle: h.address, category: 'hotels' })),
     [data],
   );
 
   return (
     <>
-      <PageHeader icon={BedDouble} title="Hotel Suggestions" subtitle="Real hotels near your destination. Prices are estimates for budgeting." />
+      <PageHeader icon={BedDouble} title="Hotel Suggestions" subtitle="Hotels near any destination, closest first. Open Prices for live rates." />
 
       <GlassCard className="mb-6">
-        <div className="grid gap-4 md:grid-cols-[1fr_200px_160px_auto] md:items-end">
-          <div>
-            <p className="label">Destination</p>
-            <PlaceSearch
-              onSelect={(p) => {
-                setPlace(p);
-                search(p);
-              }}
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="price">Max price / night: ${filters.maxPrice}</label>
-            <input id="price" type="range" min="20" max="500" step="10" value={filters.maxPrice}
-              onChange={(e) => setFilters({ ...filters, maxPrice: Number(e.target.value) })} className="w-full accent-violet-500" />
-          </div>
-          <div>
-            <label className="label" htmlFor="rating">Min rating</label>
-            <select id="rating" value={filters.minRating} onChange={(e) => setFilters({ ...filters, minRating: Number(e.target.value) })} className="input">
-              {[0, 3.5, 4, 4.5].map((r) => <option key={r} value={r} className="bg-ink-900">{r ? `${r}+ ★` : 'Any'}</option>)}
-            </select>
-          </div>
-          <button onClick={() => search()} className="btn-primary">Apply</button>
-        </div>
+        <p className="label">Destination</p>
+        <PlaceSearch onSelect={search} />
       </GlassCard>
 
+      {data?.demo && <DemoNote>These are sample hotels, because the server has no Mapbox key.</DemoNote>}
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <div>
           {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-72" />)}</div>
+            <div className="grid gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-36" />)}</div>
           ) : data?.hotels?.length ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              {data.hotels.map((h, i) => (
-                <HotelCard key={h.id} hotel={h} index={i} active={focus?.id === h.id} onSave={save} onShowOnMap={setFocus} />
+              {data.hotels.map((h) => (
+                <HotelCard key={h.id} hotel={h} active={focus?.id === h.id} onSave={save} onShowOnMap={setFocus} />
               ))}
             </div>
           ) : (
-            <EmptyState icon={BedDouble} title={data ? 'No hotels match your filters' : 'Search a destination'} message={data ? 'Try a higher budget or lower rating.' : 'Type a city above to see hotels.'} />
+            <EmptyState icon={BedDouble} title={data ? 'No hotels found here' : 'Search a destination'} message={data ? 'Try a nearby city.' : 'Type a city above to see hotels.'} />
           )}
         </div>
         <MapView

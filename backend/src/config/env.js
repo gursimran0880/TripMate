@@ -4,9 +4,10 @@
 
 export const env = {
   port: Number(process.env.PORT) || 5000,
+  trustProxy: Number(process.env.TRUST_PROXY) || 0, // number of proxies in front of the server
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
   geminiKey: process.env.GEMINI_API_KEY,
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   supabaseUrl: process.env.SUPABASE_URL,
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
   openWeatherKey: process.env.OPENWEATHER_API_KEY,

@@ -17,6 +17,8 @@ const MapExplorer = lazy(() => import('./pages/MapExplorer'));
 const Hotels = lazy(() => import('./pages/Hotels'));
 const Weather = lazy(() => import('./pages/Weather'));
 const SavedTrips = lazy(() => import('./pages/SavedTrips'));
+const TripDetail = lazy(() => import('./pages/TripDetail'));
+const PhotoDiary = lazy(() => import('./pages/PhotoDiary'));
 const TravelTools = lazy(() => import('./pages/TravelTools'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -49,6 +51,8 @@ export default function App() {
             <Route path="/hotels" element={<Hotels />} />
             <Route path="/weather" element={<Weather />} />
             <Route path="/trips" element={<SavedTrips />} />
+            <Route path="/trips/:id" element={<TripDetail />} />
+            <Route path="/photos" element={<PhotoDiary />} />
             <Route path="/tools" element={<TravelTools />} />
             <Route path="/profile" element={<Profile />} />
           </Route>

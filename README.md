@@ -1,20 +1,39 @@
-# ✈️ TravelAI
+# ✈️ TripMate
 
-An AI-powered travel planning web app with a Gemini itinerary planner and chatbot, live weather from OpenWeather, Mapbox maps and routes, hotel suggestions, and Supabase auth and storage.
+A travel planning web app for phones and computers: AI itineraries on a map, weather for your trip dates, hotels, a photo diary sorted by trip, and similar-trip ideas.
+
+Based on [travelAI](https://github.com/KanavBansal1/travelAI) by Kanav Bansal.
+
+## What each trip has
+
+| Tab | What it does |
+|-----|--------------|
+| Plan & map | The AI itinerary beside numbered stops on a map, per day, with a link to Google Maps directions |
+| Weather | One card per trip day: forecast up to 14 days ahead, recorded weather for past days, and last year's weather on the same date for days further ahead (Open-Meteo, no key) |
+| Hotels | Real hotels near the destination, with links to live prices for the trip dates and to reviews. Pick one as your stay |
+| Photos | This trip's photos by day, with notes |
+| Checklist & budget | Packing list and expenses in the trip's own currency |
+| Similar | AI ideas for destinations like this one |
+
+**Photo Diary** (`/photos`): choose many photos at once. Each goes to the trip whose dates include the day it was taken; the rest stay in Unsorted. Photos are resized in the browser, and location data is removed before upload.
+
+**On phones:** open the site, then use the browser's *Install app* or *Add to Home Screen*. This needs the deployed (https) site.
+
+**Upgrading an existing TravelAI database:** run `supabase/schema.sql` again. It adds only what is missing.
 
 | Layer    | Tech |
 |----------|------|
 | Frontend | React 19 + Vite, Tailwind CSS v4, React Router 7, Axios, Framer Motion, Zustand, react-hot-toast, mapbox-gl |
-| Backend  | Node.js 20+, Express 5, zod validation, helmet, rate limiting |
+| Backend  | Node.js 22+, Express 5, zod validation, helmet, rate limiting |
 | Data/Auth| Supabase (Postgres + Auth, with Google OAuth optional) |
-| APIs     | Gemini (`@google/genai`), OpenWeather (free tier), Mapbox (Geocoding, Search Box, Directions), open.er-api.com (currency, no key) |
+| APIs     | Gemini (`@google/genai`), OpenWeather (free tier), Open-Meteo (no key, non-commercial use), Mapbox (Geocoding, Search Box, Directions), open.er-api.com (currency, no key) |
 
 ---
 
 ## 📁 Folder structure
 
 ```
-travelai/
+tripmate/
 ├── render.yaml                 # one-click backend deploy on Render
 ├── supabase/
 │   ├── schema.sql              # tables, trigger, Row Level Security
@@ -60,7 +79,7 @@ travelai/
 | Mapbox token | https://account.mapbox.com/access-tokens | Default public token (`pk.…`) works for both frontend and backend |
 | OpenWeather | https://home.openweathermap.org/api_keys | New keys can take ~1–2 hours to activate |
 
-> **No keys yet?** The app still boots. Hotels and the itinerary planner fall back to sample data, and the other features show a clear "not configured" message.
+> **No keys yet?** The app still boots. Signing in needs Supabase, so set that up first. Without the other keys, hotels, itineraries and similar trips use sample data, and the rest show a "not configured" message.
 
 ---
 
@@ -103,9 +122,10 @@ curl localhost:5000/health
 `backend/.env`
 ```
 PORT=5000
+TRUST_PROXY=0
 CLIENT_URL=http://localhost:5173
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.8-flash
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 OPENWEATHER_API_KEY=
@@ -115,7 +135,8 @@ MAPBOX_TOKEN=
 **Architecture:** `route → validate (zod) → controller → service → external API / Supabase`.
 - Express 5 forwards errors thrown in `async` handlers automatically, so controllers just `throw new AppError('msg', 404)` and `middleware/errorHandler.js` formats the JSON response.
 - `routes/schemas.js` holds every validation rule. Bad input returns `400 { error, details: [{ field, message }] }`.
-- `helmet`, CORS restricted to `CLIENT_URL`, and a rate limit of 100 requests per 15 minutes per IP.
+- `helmet`, CORS restricted to `CLIENT_URL`, and a rate limit of 300 requests per 15 minutes per signed-in user (1,000 per IP).
+- `npm test` runs the backend tests.
 
 ## 3️⃣ Supabase setup
 
@@ -130,7 +151,9 @@ MAPBOX_TOKEN=
 | `saved_places` | Bookmarks / favorites | `name`, `category`, `lat`, `lng` |
 | `trips` | Dated trips | `start_date`, `end_date`, `status`, `checklist` (jsonb), `expenses` (jsonb) |
 
-   A trigger (`on_auth_user_created`) creates the `users` row automatically on signup. Row Level Security is enabled on every table, so a user can only access their own rows.
+| `trip_photos` | Photo diary | `trip_id` (empty = unsorted), `taken_at`, `caption` |
+
+   It also creates the private `trip-photos` storage bucket. A trigger (`on_auth_user_created`) creates the `users` row automatically on signup. Row Level Security is enabled on every table, so a user can only access their own rows.
 3. **Authentication → URL Configuration:** set **Site URL** to `http://localhost:5173` and add `http://localhost:5173/**` to the redirect URLs.
 4. *(Optional)* Sign up in the app, then run [`supabase/seed.sql`](supabase/seed.sql) to fill your account with sample trips, bookmarks and a chat.
 
@@ -145,7 +168,7 @@ MAPBOX_TOKEN=
 
 - `backend/src/services/prompts.js` holds the **system prompt**: a smart travel guide that is budget-conscious, always gives a cheaper alternative, includes safety tips, orders places geographically, and keeps answers short in markdown.
 - `POST /api/chat` loads the last 20 messages of the conversation, sends them to Gemini as context, saves both messages to `chats`, and returns the reply.
-- The UI has a floating bubble on every page (`FloatingChat`) and a full ChatGPT-style page with conversation history (`/chat`). Both use the same `ChatWindow` component.
+- The UI has a floating bubble on computers (`FloatingChat`), a Chat tab on phones, and a full ChatGPT-style page with conversation history (`/chat`). Both use the same `ChatWindow` component.
 - **Voice assistant:** the 🎤 button uses the browser's free Web Speech API for speech-to-text, and the 🔊 icon on a reply reads it aloud. This works best in Chrome and Edge.
 - **Itineraries:** `POST /api/itineraries/generate` uses `responseMimeType: 'application/json'` so Gemini returns structured JSON (days → activities, food, transport, costs, budget breakdown, safety and packing tips). That JSON is rendered by `ItineraryDetail`.
 
@@ -160,7 +183,7 @@ MAPBOX_TOKEN=
 - `MapView.jsx` is a reusable mapbox-gl map (dark style) with colored markers, popups, route lines, a zoom control and live GPS (`GeolocateControl`).
 - **Map Explorer:** search a destination and toggle Attractions, Restaurants and Hotels (Mapbox Search Box category API). Then plan a route from your location, a search result, or a point clicked on the map, by driving, walking or cycling.
 - `GET /api/map/directions` requests `alternatives=true`. The **fastest** route is flagged, and alternatives are listed as `RouteCard`s with time and distance. Selecting one highlights it on the map, and the **navigation panel** steps through turn-by-turn instructions.
-- **Hotels page:** real hotels near the destination come from Mapbox. There is no free API with live hotel prices, so each hotel gets a stable **estimated** price and rating (marked "est."). Swap `estimate()` in `backend/src/services/hotelService.js` for Amadeus or Booking.com to get live prices.
+- **Hotels page:** real hotels near the destination come from Mapbox. Mapbox has no prices or ratings, so each hotel links to Booking.com for live prices and to Google Maps for reviews.
 
 ## Extra features included
 
@@ -191,16 +214,20 @@ MAPBOX_TOKEN=
 | POST 🔒 | `/itineraries` | Save `{ ...input, plan }` |
 | GET 🔒 | `/itineraries`, `/itineraries/:id` | List / one |
 | DELETE 🔒 | `/itineraries/:id` | Delete |
-| GET | `/weather?city=` or `?lat=&lon=` | `{ current, forecast[5] }` |
-| GET | `/map/geocode?q=` | Place search |
-| GET | `/map/places?lng=&lat=&category=hotels\|restaurants\|attractions` | Nearby POIs |
-| GET | `/map/directions?fromLng=&fromLat=&toLng=&toLat=&profile=` | Routes with alternatives |
-| GET | `/hotels?destination=` or `?lat=&lng=` `&maxPrice=&minRating=` | Hotel suggestions |
+| GET 🔒 | `/weather?city=` or `?lat=&lon=` | `{ current, forecast[5] }` |
+| GET 🔒 | `/map/geocode?q=` | Place search |
+| GET 🔒 | `/map/places?lng=&lat=&category=hotels\|restaurants\|attractions` | Nearby POIs |
+| GET 🔒 | `/map/directions?fromLng=&fromLat=&toLng=&toLat=&profile=` | Routes with alternatives |
+| GET 🔒 | `/hotels?destination=` or `?lat=&lng=` | Hotel suggestions |
 | GET 🔒 | `/ai/tips?destination=` | AI tips |
 | GET 🔒 | `/ai/recommendations` | AI destination ideas |
-| GET | `/currency/convert?from=USD&to=INR&amount=100` | Conversion |
+| GET 🔒 | `/currency/convert?from=USD&to=INR&amount=100` | Conversion |
 | GET/POST 🔒 | `/trips` | List (`?status=`) / create |
 | PATCH/DELETE 🔒 | `/trips/:id` | Update (incl. checklist, expenses) / delete |
+| GET 🔒 | `/trips/:id/map`, `/weather`, `/hotels`, `/similar` | Data for a trip's tabs |
+| GET/POST 🔒 | `/photos` | List (`?trip_id=`) / record uploaded photos |
+| POST 🔒 | `/photos/uploads`, `/photos/auto-sort`, `/photos/move`, `/photos/delete` | Upload links, sort by date, move, delete |
+| PATCH 🔒 | `/photos/:id` | Update the note |
 | GET/POST 🔒 | `/places` | Bookmarks list (`?category=`) / create |
 | PATCH/DELETE 🔒 | `/places/:id` | Update / delete |
 
@@ -216,13 +243,13 @@ It's already hosted. After deploying the frontend, go to **Authentication → UR
 2. Render → **New → Blueprint** → select the repo. `render.yaml` sets up the service (root `backend`, `npm ci`, `npm start`, health check `/health`).
    *Manual alternative:* New → Web Service, Root Directory `backend`, Build `npm ci`, Start `npm start`.
 3. Fill in the env vars. Set `CLIENT_URL` to your Vercel URL (comma-separate several, e.g. a preview URL).
-4. Note the URL, e.g. `https://travelai-api.onrender.com`.
+4. Note the URL, e.g. `https://tripmate-api.onrender.com`.
 > Free Render instances sleep after inactivity, so the first request can take about 30–50 seconds.
 
 ### Frontend: Vercel
 1. Vercel → **Add New → Project** → import the repo.
 2. **Root Directory:** `frontend`. The framework preset is detected as Vite (build `npm run build`, output `dist`).
-3. Add the env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_MAPBOX_KEY`, and `VITE_API_URL=https://travelai-api.onrender.com/api`.
+3. Add the env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_MAPBOX_KEY`, and `VITE_API_URL=https://tripmate-api.onrender.com/api`.
 4. Deploy. `vercel.json` rewrites every path to `index.html`, so refreshing `/dashboard` works.
 5. In the Mapbox account, optionally restrict your public token to your Vercel domain.
 
@@ -236,5 +263,5 @@ It's already hosted. After deploying the frontend, go to **Authentication → UR
 ## 🧩 Scaling ideas
 - Stream Gemini replies (`generateContentStream`) for token-by-token chat.
 - Add Redis caching for weather and POI responses.
-- Replace estimated hotel prices with a booking API.
-- Add tests (Vitest + Supertest) and CI.
+- Show hotel prices in the app through a booking API.
+- Open-Meteo's free service is for non-commercial use; buy a plan or switch provider before charging users.

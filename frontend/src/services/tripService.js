@@ -8,5 +8,12 @@ const crud = (path) => ({
   remove: async (id) => api.delete(`${path}/${id}`),
 });
 
-export const tripService = crud('/trips');
+export const tripService = {
+  ...crud('/trips'),
+  get: async (id) => (await api.get(`/trips/${id}`)).data.item,
+  map: async (id) => (await api.get(`/trips/${id}/map`)).data,
+  weather: async (id) => (await api.get(`/trips/${id}/weather`)).data.days,
+  hotels: async (id) => (await api.get(`/trips/${id}/hotels`)).data,
+  similar: async (id) => (await api.get(`/trips/${id}/similar`)).data,
+};
 export const placeService = crud('/places');

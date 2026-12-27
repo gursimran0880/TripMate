@@ -1,5 +1,5 @@
 {
-  "name": "travelai-frontend",
+  "name": "tripmate-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
     "axios": "^1.21.0",
+    "exifr": "^7.1.3",
     "framer-motion": "^14.9.0",
     "lucide-react": "^1.66.0",
     "mapbox-gl": "^3.34.1",

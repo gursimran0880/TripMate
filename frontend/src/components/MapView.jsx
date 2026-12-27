@@ -13,7 +13,11 @@ export const MARKER_COLORS = {
   destination: '#a3e635',
   start: '#22c55e',
   end: '#ef4444',
+  stop: '#8b5cf6',
+  stay: '#f59e0b',
 };
+
+const NONE = []; // shared, so a map without markers or routes doesn't redraw on every render
 
 /**
  * Reusable Mapbox map.
@@ -21,9 +25,10 @@ export const MARKER_COLORS = {
  *  - center: { lng, lat }        -> map flies here when it changes
  *  - markers: [{ id, lng, lat, category, title, subtitle }]
  *  - routes:  [{ id, geometry }] -> GeoJSON lines; `selectedRouteId` is highlighted
+ *  - fitMarkers                  -> zoom to show every marker when the list changes
  *  - onMapClick({ lng, lat })    -> e.g. to pick a route start/end point
  */
-export default function MapView({ center, zoom = 12, markers = [], routes = [], selectedRouteId, onMapClick, className = '' }) {
+export default function MapView({ center, zoom = 12, markers = NONE, routes = NONE, fitMarkers = false, selectedRouteId, onMapClick, className = '' }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRefs = useRef([]);
@@ -64,12 +69,17 @@ export default function MapView({ center, zoom = 12, markers = [], routes = [], 
       const popup = new mapboxgl.Popup({ offset: 20 }).setHTML(
         `<strong>${escapeHtml(m.title)}</strong>${m.subtitle ? `<br/><span style="opacity:.7;font-size:12px">${escapeHtml(m.subtitle)}</span>` : ''}`,
       );
-      return new mapboxgl.Marker({ color: MARKER_COLORS[m.category] || '#a855f7' })
+      const color = MARKER_COLORS[m.category] || '#a855f7';
+      return new mapboxgl.Marker(m.label ? { element: numberedPin(m.label, color) } : { color })
         .setLngLat([m.lng, m.lat])
         .setPopup(popup)
         .addTo(map);
     });
-  }, [markers]);
+    if (fitMarkers && markers.length) {
+      const bounds = markers.reduce((b, m) => b.extend([m.lng, m.lat]), new mapboxgl.LngLatBounds());
+      map.fitBounds(bounds, { padding: 60, maxZoom: 14, duration: 600 });
+    }
+  }, [markers, fitMarkers]);
 
   // 4. Draw route lines (selected route on top, brighter and thicker)
   useEffect(() => {
@@ -119,6 +129,15 @@ export default function MapView({ center, zoom = 12, markers = [], routes = [], 
     );
   }
   return <div ref={containerRef} className={`overflow-hidden rounded-2xl ${className}`} />;
+}
+
+// Round pin with a label, used for the order of an itinerary's stops
+function numberedPin(label, color) {
+  const el = document.createElement('div');
+  el.className = 'map-pin';
+  el.style.background = color;
+  el.textContent = label;
+  return el;
 }
 
 // Prevent HTML injection through place names in popups

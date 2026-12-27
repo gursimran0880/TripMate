@@ -106,7 +106,7 @@ export default function ChatWindow({ conversationId, onConversationChange, compa
             }
           }}
           rows={1}
-          placeholder={listening ? 'Listening...' : 'Ask TravelAI anything...'}
+          placeholder={listening ? 'Listening...' : 'Ask TripMate anything...'}
           className="input max-h-32 resize-none"
         />
         {supported && (

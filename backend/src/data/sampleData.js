@@ -1,23 +1,19 @@
 // Sample dummy data. Used when an API key is missing (demo mode) and for seeding.
 
-// Royalty-free hotel photos from Unsplash.
-export const HOTEL_IMAGES = [
-  'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=70',
-  'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=70',
-  'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=70',
-  'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=70',
-  'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&q=70',
-  'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=70',
+export const SAMPLE_HOTELS = [
+  { id: 'h1', name: 'The Azure Bay Resort', address: 'Calangute Beach Rd, Goa', lat: 15.5439, lng: 73.7553 },
+  { id: 'h2', name: 'Backpackers Nest Hostel', address: 'Anjuna, Goa', lat: 15.5733, lng: 73.7407 },
+  { id: 'h3', name: 'Palm Grove Boutique Stay', address: 'Candolim, Goa', lat: 15.518, lng: 73.7623 },
+  { id: 'h4', name: 'Heritage Panjim Inn', address: 'Fontainhas, Panaji, Goa', lat: 15.4989, lng: 73.8313 },
+  { id: 'h5', name: 'Sunset Cliff Villas', address: 'Vagator, Goa', lat: 15.6005, lng: 73.7339 },
+  { id: 'h6', name: 'Budget Comfort Rooms', address: 'Mapusa, Goa', lat: 15.5937, lng: 73.8142 },
 ];
 
-export const SAMPLE_HOTELS = [
-  { id: 'h1', name: 'The Azure Bay Resort', address: 'Calangute Beach Rd, Goa', lat: 15.5439, lng: 73.7553, pricePerNight: 145, rating: 4.7 },
-  { id: 'h2', name: 'Backpackers Nest Hostel', address: 'Anjuna, Goa', lat: 15.5733, lng: 73.7407, pricePerNight: 18, rating: 4.3 },
-  { id: 'h3', name: 'Palm Grove Boutique Stay', address: 'Candolim, Goa', lat: 15.518, lng: 73.7623, pricePerNight: 72, rating: 4.5 },
-  { id: 'h4', name: 'Heritage Panjim Inn', address: 'Fontainhas, Panaji, Goa', lat: 15.4989, lng: 73.8313, pricePerNight: 58, rating: 4.4 },
-  { id: 'h5', name: 'Sunset Cliff Villas', address: 'Vagator, Goa', lat: 15.6005, lng: 73.7339, pricePerNight: 210, rating: 4.8 },
-  { id: 'h6', name: 'Budget Comfort Rooms', address: 'Mapusa, Goa', lat: 15.5937, lng: 73.8142, pricePerNight: 25, rating: 3.9 },
-].map((h, i) => ({ ...h, image: HOTEL_IMAGES[i % HOTEL_IMAGES.length], estimated: true }));
+export const SAMPLE_RECOMMENDATIONS = [
+  { destination: 'Lisbon', country: 'Portugal', reason: 'Old streets, sea views and good food at fair prices.', bestTimeToVisit: 'Apr to Jun', estimatedDailyBudgetUSD: 90 },
+  { destination: 'Hoi An', country: 'Vietnam', reason: 'A walkable old town close to quiet beaches.', bestTimeToVisit: 'Feb to May', estimatedDailyBudgetUSD: 45 },
+  { destination: 'Udaipur', country: 'India', reason: 'Lakes, palaces and rooftop dinners.', bestTimeToVisit: 'Oct to Mar', estimatedDailyBudgetUSD: 40 },
+];
 
 export const SAMPLE_ITINERARY = {
   title: '3 Days of Sun, Spice & Heritage in Goa',

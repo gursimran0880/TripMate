@@ -8,7 +8,8 @@ import PageHeader from '../components/PageHeader';
 import Recommendations from '../components/Recommendations';
 import WeatherCard from '../components/WeatherCard';
 import { useAsync } from '../hooks/useAsync';
-import { daysUntil, formatDate } from '../lib/format';
+import { daysUntil, tripPhase } from '../lib/dates';
+import { formatDate } from '../lib/format';
 import { chatService } from '../services/chatService';
 import { itineraryService } from '../services/itineraryService';
 import { placeService, tripService } from '../services/tripService';
@@ -30,7 +31,7 @@ function Stat({ icon: Icon, label, value, delay }) {
 
 export default function Dashboard() {
   // Each section loads independently so one slow API doesn't block the rest.
-  const trips = useAsync(() => tripService.list({ status: 'upcoming' }), []);
+  const trips = useAsync(async () => (await tripService.list()).filter((t) => ['upcoming', 'ongoing'].includes(tripPhase(t))), []);
   const itineraries = useAsync(() => itineraryService.list(), []);
   const chats = useAsync(() => chatService.conversations(5), []);
   const favorites = useAsync(() => placeService.list({ category: 'destination' }), []);
@@ -68,7 +69,8 @@ export default function Dashboard() {
             ) : trips.data?.length ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {trips.data.slice(0, 4).map((t, i) => (
-                  <GlassCard key={t.id} delay={i * 0.05} className="flex items-center justify-between">
+                  <Link key={t.id} to={`/trips/${t.id}`}>
+                  <GlassCard delay={i * 0.05} className="flex h-full items-center justify-between transition hover:border-violet-500/40">
                     <div>
                       <p className="font-medium text-white">{t.destination}</p>
                       <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
@@ -79,6 +81,7 @@ export default function Dashboard() {
                       {daysUntil(t.start_date) > 0 ? `in ${daysUntil(t.start_date)}d` : 'Now'}
                     </span>
                   </GlassCard>
+                  </Link>
                 ))}
               </div>
             ) : (

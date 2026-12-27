@@ -61,8 +61,9 @@ body {
 @utility btn-ghost {
     @apply btn border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10;
 }
+/* Inputs are 16px on phones because iOS zooms into anything smaller */
 @utility input {
-    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-slate-500
+    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-base text-white placeholder:text-slate-500 sm:text-sm
            outline-none transition focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/30;
 }
 @utility label {
@@ -86,3 +87,10 @@ body {
 /* Mapbox popup restyle for dark theme */
 .mapboxgl-popup-content { @apply rounded-xl! bg-ink-900! text-slate-200! shadow-xl!; }
 .mapboxgl-popup-tip { border-top-color: var(--color-ink-900) !important; border-bottom-color: var(--color-ink-900) !important; }
+
+/* Numbered itinerary stops on the map */
+.map-pin { @apply grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 border-white text-xs font-bold text-white shadow-lg; }
+
+/* Scrollable tab rows without a visible scrollbar */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

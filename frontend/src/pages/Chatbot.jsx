@@ -26,7 +26,7 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="grid h-[calc(100dvh-7rem)] gap-4 lg:h-[calc(100dvh-8rem)] lg:grid-cols-[260px_1fr]">
+    <div className="grid h-[calc(100dvh-12rem)] gap-4 lg:h-[calc(100dvh-8rem)] lg:grid-cols-[260px_1fr]">
       <aside className="glass hidden flex-col rounded-2xl p-3 lg:flex">
         <button onClick={() => open(null)} className="btn-primary mb-3 w-full">
           <MessageSquarePlus className="h-4 w-4" /> New chat
@@ -43,7 +43,7 @@ export default function Chatbot() {
                 <MessageSquareText className="h-4 w-4 shrink-0" />
                 <span className="truncate">{c.title || 'New conversation'}</span>
               </button>
-              <button onClick={() => remove(c.id)} className="p-1.5 text-slate-600 opacity-0 hover:text-red-400 group-hover:opacity-100" aria-label="Delete conversation">
+              <button onClick={() => remove(c.id)} className="p-1.5 text-slate-600 hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100" aria-label="Delete conversation">
                 <Trash2 className="h-4 w-4" />
               </button>
             </li>
@@ -53,7 +53,12 @@ export default function Chatbot() {
 
       <section className="glass flex min-h-0 flex-col overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
-          <p className="font-semibold text-white">✨ TravelAI Assistant</p>
+          <p className="hidden font-semibold text-white lg:block">✨ TripMate Assistant</p>
+          {/* Phones: pick a past conversation here, since the list on the left is hidden */}
+          <select value={conversationId || ''} onChange={(e) => open(e.target.value || null)} className="input mr-2 min-w-0 flex-1 py-1.5 lg:hidden" aria-label="Conversation">
+            <option value="" className="bg-ink-900">New conversation</option>
+            {conversations?.map((c) => <option key={c.id} value={c.id} className="bg-ink-900">{c.title || 'Conversation'}</option>)}
+          </select>
           <button onClick={() => open(null)} className="btn-ghost px-3 py-1.5 text-xs lg:hidden">
             <MessageSquarePlus className="h-4 w-4" /> New
           </button>

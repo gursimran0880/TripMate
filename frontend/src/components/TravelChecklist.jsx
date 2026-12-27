@@ -41,7 +41,7 @@ export default function TravelChecklist({ items, onChange }) {
               {i.done && <Check className="h-3.5 w-3.5" />}
             </button>
             <span className={`flex-1 text-sm ${i.done ? 'text-slate-500 line-through' : 'text-slate-200'}`}>{i.text}</span>
-            <button onClick={() => remove(i.id)} className="text-slate-600 opacity-0 hover:text-red-400 group-hover:opacity-100" aria-label="Remove item">
+            <button onClick={() => remove(i.id)} className="text-slate-600 hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100" aria-label="Remove item">
               <X className="h-4 w-4" />
             </button>
           </li>

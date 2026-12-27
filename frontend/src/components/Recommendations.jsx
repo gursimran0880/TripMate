@@ -22,21 +22,29 @@ export default function Recommendations() {
       {loading && <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}</div>}
       {!loading && !data && <p className="text-sm text-slate-400">Bookmark a few destinations, then let AI suggest where to go next.</p>}
       {!loading && data && (
-        <ul className="space-y-2">
-          {data.map((r) => (
-            <li key={r.destination} className="rounded-xl bg-white/5 p-3">
-              <div className="flex items-center justify-between">
-                <p className="font-medium text-white">{r.destination}, <span className="text-slate-400">{r.country}</span></p>
-                <Link to={`/planner?destination=${encodeURIComponent(r.destination)}`} className="text-xs text-violet-300 hover:underline">
-                  Plan →
-                </Link>
-              </div>
-              <p className="mt-1 text-sm text-slate-400">{r.reason}</p>
-              <p className="mt-1 text-xs text-slate-500">Best time: {r.bestTimeToVisit} · ~${r.estimatedDailyBudgetUSD}/day</p>
-            </li>
-          ))}
-        </ul>
+        <RecommendationList items={data} />
       )}
     </GlassCard>
+  );
+}
+
+// Shared by the dashboard and each trip's "Similar" tab.
+export function RecommendationList({ items, onSave }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((r) => (
+        <li key={r.destination} className="rounded-xl bg-white/5 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium text-white">{r.destination}, <span className="text-slate-400">{r.country}</span></p>
+            <div className="flex gap-4 text-sm">
+              {onSave && <button onClick={() => onSave(r)} className="py-1 text-violet-300 hover:underline">Bookmark</button>}
+              <Link to={`/planner?destination=${encodeURIComponent(`${r.destination}, ${r.country}`)}`} className="py-1 text-violet-300 hover:underline">Plan trip</Link>
+            </div>
+          </div>
+          <p className="mt-1 text-sm text-slate-400">{r.reason}</p>
+          <p className="mt-1 text-xs text-slate-500">Best time: {r.bestTimeToVisit} · ~${r.estimatedDailyBudgetUSD}/day</p>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,5 +1,5 @@
 -- =====================================================================
--- TravelAI database schema
+-- TripMate database schema
 -- Run this whole file once in: Supabase Dashboard -> SQL Editor -> New query -> Run
 -- =====================================================================
 
@@ -141,3 +141,34 @@ create policy "own saved places" on public.saved_places
 drop policy if exists "own trips" on public.trips;
 create policy "own trips" on public.trips
   for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- ---------------------------------------------------------------
+-- 6. TripMate additions. Safe to run on an existing TravelAI database:
+--    re-running this whole file only adds what is missing.
+-- ---------------------------------------------------------------
+alter table public.trips add column if not exists currency char(3) not null default 'USD';
+alter table public.trips add column if not exists stay jsonb;  -- {id, name, address, lat, lng}
+
+-- Photo diary: one row per photo; the image files are in the private "trip-photos" bucket.
+-- Deleting a trip keeps its photos and moves them back to "unsorted".
+create table if not exists public.trip_photos (
+  id          uuid primary key,
+  user_id     uuid not null references public.users (id) on delete cascade,
+  trip_id     uuid references public.trips (id) on delete set null,
+  taken_at    timestamp,  -- local time on the camera, so it has no time zone
+  caption     text not null default '',
+  width       int  not null,
+  height      int  not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists trip_photos_user_idx on public.trip_photos (user_id, trip_id, taken_at);
+
+alter table public.trip_photos enable row level security;
+drop policy if exists "own photos" on public.trip_photos;
+create policy "own photos" on public.trip_photos
+  for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- No storage policies are needed: the backend hands out short-lived links to a user's own files.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('trip-photos', 'trip-photos', false, 5242880, array['image/jpeg'])
+on conflict (id) do nothing;

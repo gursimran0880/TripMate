@@ -9,7 +9,7 @@ export default function Footer() {
         <p className="flex items-center gap-1 text-sm text-slate-500">
           Built with <Heart className="h-3.5 w-3.5 text-neon-pink" /> using Gemini, Mapbox & OpenWeather
         </p>
-        <p className="text-sm text-slate-500">© {new Date().getFullYear()} TravelAI</p>
+        <p className="text-sm text-slate-500">© {new Date().getFullYear()} TripMate</p>
       </div>
     </footer>
   );

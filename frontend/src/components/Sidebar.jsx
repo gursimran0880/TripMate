@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  BedDouble, Bookmark, CloudSun, LayoutDashboard, Map, MessageSquareText, Sparkles, User, Wallet, X,
+  BedDouble, Bookmark, Camera, CloudSun, LayoutDashboard, Map, MessageSquareText, Sparkles, User, Wallet, X,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useUiStore } from '../store/uiStore';
@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { to: '/hotels', label: 'Hotels', icon: BedDouble },
   { to: '/weather', label: 'Weather', icon: CloudSun },
   { to: '/trips', label: 'Saved Trips', icon: Bookmark },
+  { to: '/photos', label: 'Photo Diary', icon: Camera },
   { to: '/tools', label: 'Travel Tools', icon: Wallet },
   { to: '/profile', label: 'Profile', icon: User },
 ];

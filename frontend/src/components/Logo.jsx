@@ -8,7 +8,7 @@ export default function Logo({ to = '/' }) {
         <Plane className="h-4 w-4 -rotate-45" />
       </span>
       <span>
-        Travel<span className="text-gradient">AI</span>
+        Trip<span className="text-gradient">Mate</span>
       </span>
     </Link>
   );

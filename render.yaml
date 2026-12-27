@@ -1,7 +1,7 @@
 # Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
 services:
   - type: web
-    name: travelai-api
+    name: tripmate-api
     runtime: node
     rootDir: backend
     buildCommand: npm ci
@@ -10,7 +10,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: CLIENT_URL          # your Vercel URL, e.g. https://travelai.vercel.app
+      - key: TRUST_PROXY
+        value: 1
+      - key: CLIENT_URL          # your Vercel URL, e.g. https://tripmate.vercel.app
         sync: false
       - key: GEMINI_API_KEY
         sync: false
