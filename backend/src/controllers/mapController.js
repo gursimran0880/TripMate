@@ -1,8 +1,8 @@
 import { directions, geocode, nearbyPlaces } from '../services/mapboxService.js';
 
-// GET /api/map/geocode?q=Eiffel Tower
+// GET /api/map/geocode?q=Eiffel Tower (add &kind=destination for cities, regions and countries only)
 export async function search(req, res) {
-  res.json({ results: await geocode(req.valid.query.q) });
+  res.json({ results: await geocode(req.valid.query.q, { kind: req.valid.query.kind }) });
 }
 
 // GET /api/map/places?lng=..&lat=..&category=hotels|restaurants|attractions

@@ -8,6 +8,7 @@ import Card from '../components/Card';
 import ItineraryCard from '../components/ItineraryCard';
 import Loader from '../components/Loader';
 import PageHeader from '../components/PageHeader';
+import PlaceSearch from '../components/PlaceSearch';
 import TripCard from '../components/TripCard';
 import { CURRENCIES, DEFAULT_CHECKLIST } from '../data/sample';
 import { useAsync } from '../hooks/useAsync';
@@ -41,7 +42,10 @@ function NewTripForm({ onCreated }) {
   return (
     <Card className="mb-4">
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_150px_150px_110px_100px_auto] lg:items-end">
-        <div><label className="label">Destination</label><input required value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} className="input" placeholder="Tokyo, Japan" /></div>
+        <div>
+          <label className="label" htmlFor="trip-destination">Destination</label>
+          <PlaceSearch id="trip-destination" required maxLength={100} destinationsOnly value={form.destination} onChange={(destination) => setForm((f) => ({ ...f, destination }))} placeholder="Tokyo, Japan" />
+        </div>
         <div><label className="label">Start</label><input required type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="input" /></div>
         <div><label className="label">End</label><input required type="date" min={form.start_date} value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className="input" /></div>
         <div><label className="label">Budget</label><input type="number" min="0" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="input" placeholder="1000" /></div>

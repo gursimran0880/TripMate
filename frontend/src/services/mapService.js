@@ -1,7 +1,8 @@
 import { api } from './api';
 
 export const mapService = {
-  search: async (q) => (await api.get('/map/geocode', { params: { q } })).data.results,
+  search: async (q, { destinationsOnly } = {}) =>
+    (await api.get('/map/geocode', { params: { q, ...(destinationsOnly && { kind: 'destination' }) } })).data.results,
   places: async ({ lng, lat, category, limit = 10 }) =>
     (await api.get('/map/places', { params: { lng, lat, category, limit } })).data.places,
   directions: async (from, to, profile = 'driving') =>

@@ -8,12 +8,17 @@ function token() {
 }
 
 // Text search -> list of places with coordinates (Mapbox Geocoding v6).
-export async function geocode(query, limit = 5) {
-  const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(query)}&limit=${limit}&access_token=${token()}`;
+// kind 'destination' leaves out streets, addresses and postcodes.
+const DESTINATION_TYPES = 'country,region,district,place,locality';
+
+export async function geocode(query, { limit = 5, kind } = {}) {
+  const types = kind === 'destination' ? `&types=${DESTINATION_TYPES}` : '';
+  const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(query)}&limit=${limit}${types}&language=en&access_token=${token()}`;
   const data = await getJson(url, 'Mapbox geocoding');
   return data.features.map((f) => ({
     id: f.id,
     name: f.properties.name,
+    area: f.properties.place_formatted || '', // what it is in, e.g. "Himachal Pradesh, India"
     fullName: f.properties.full_address || f.properties.place_formatted || f.properties.name,
     lng: f.geometry.coordinates[0],
     lat: f.geometry.coordinates[1],

@@ -1,71 +1,112 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { MapPin, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useDebounce } from '../hooks/useDebounce';
 import { mapService } from '../services/mapService';
 
 /**
  * Search box with autocomplete (Mapbox geocoding through our backend).
- * onSelect receives { name, fullName, lng, lat }.
+ * Arrow keys, Enter and Escape work in the list.
+ *
+ * To search for a place, pass onSelect: it receives { name, area, fullName, lng, lat }.
+ * To use it as a form field, pass value and onChange (called with text): free text is allowed,
+ * and picking a suggestion fills in its full name, such as "Manali, Himachal Pradesh, India".
+ * destinationsOnly leaves out streets and addresses. Other props go to the <input>.
  */
-export default function PlaceSearch({ onSelect, placeholder = 'Search a city or place...', defaultValue = '' }) {
-  const [query, setQuery] = useState(defaultValue);
+export default function PlaceSearch({ onSelect, value, onChange, destinationsOnly = false, placeholder = 'Search a city or place...', ...inputProps }) {
+  const [text, setText] = useState('');
+  const isField = value !== undefined;
+  const query = isField ? value : text;
   const [results, setResults] = useState([]);
-  const [open, setOpen] = useState(false);
-  const debounced = useDebounce(query);
+  const [open, setOpen] = useState(false); // opens on typing, so a filled-in field stays quiet
+  const [active, setActive] = useState(-1); // suggestion picked with the arrow keys
+  const debounced = useDebounce(query, 300);
+  const listId = useId();
+  const showList = open && results.length > 0;
 
   useEffect(() => {
+    if (!open) return;
+    setActive(-1);
     if (debounced.trim().length < 2) return setResults([]);
     let cancelled = false;
     mapService
-      .search(debounced)
+      .search(debounced, { destinationsOnly })
       .then((r) => !cancelled && setResults(r))
       .catch(() => !cancelled && setResults([]));
     return () => {
       cancelled = true; // ignore stale responses if the user keeps typing
     };
-  }, [debounced]);
+  }, [debounced, open, destinationsOnly]);
+
+  const setQuery = (next) => (isField ? onChange(next) : setText(next));
 
   const choose = (place) => {
-    setQuery(place.name);
+    setQuery(isField ? place.fullName : place.name);
     setOpen(false);
-    onSelect(place);
+    onSelect?.(place);
+  };
+
+  const onKeyDown = (e) => {
+    if (!showList) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActive((i) => (i < 0 && step < 0 ? results.length - 1 : (i + step + results.length) % results.length));
+    } else if (e.key === 'Enter' && results[active]) {
+      e.preventDefault(); // pick the suggestion instead of submitting the form
+      choose(results[active]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
   };
 
   return (
     <div className="relative">
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       <input
+        {...inputProps}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
         }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={onKeyDown}
+        onBlur={() => setOpen(false)}
         placeholder={placeholder}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
         className="input pl-10"
       />
       <AnimatePresence>
-        {open && results.length > 0 && (
+        {showList && (
           <motion.ul
+            id={listId}
+            role="listbox"
+            aria-label="Suggestions"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
+            onMouseDown={(e) => e.preventDefault()} // keep the focus, so the list stays open until the click lands
             className="card absolute shadow-lg shadow-leaf-900/10 z-30 mt-2 w-full overflow-hidden rounded-xl bg-white"
           >
-            {results.map((r) => (
-              <li key={r.id}>
-                <button
-                  onMouseDown={() => choose(r)}
-                  className="flex w-full items-start gap-2 px-4 py-2.5 text-left text-sm hover:bg-mist"
-                >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
-                  <span>
-                    <span className="text-ink">{r.name}</span>
-                    <span className="block text-xs text-muted">{r.fullName}</span>
-                  </span>
-                </button>
+            {results.map((r, i) => (
+              <li
+                key={r.id}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                onClick={() => choose(r)}
+                className={`flex cursor-pointer items-start gap-2 px-4 py-2.5 text-left text-sm hover:bg-mist ${i === active ? 'bg-mist' : ''}`}
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
+                <span className="min-w-0">
+                  <span className="text-ink">{r.name}</span>
+                  {r.area && <span className="block text-xs text-muted">{r.area}</span>}
+                </span>
               </li>
             ))}
           </motion.ul>
