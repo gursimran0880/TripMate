@@ -1,9 +1,9 @@
-import { BedDouble, Bookmark, Check, ExternalLink, MapPin } from 'lucide-react';
+import { BedDouble, Bookmark, Check, ExternalLink } from 'lucide-react';
 
 // A real hotel. Prices and reviews open on the sites that have them.
-export default function HotelCard({ hotel, onShowOnMap, onSave, onChoose, chosen = false, active = false }) {
+export default function HotelCard({ hotel, onSave, onChoose, chosen = false }) {
   return (
-    <div className={`card flex flex-col rounded-2xl p-4 ${active || chosen ? 'picked' : ''}`}>
+    <div className={`card flex flex-col rounded-2xl p-4 ${chosen ? 'picked' : ''}`}>
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-leaf-100 text-leaf-700"><BedDouble className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
@@ -18,7 +18,6 @@ export default function HotelCard({ hotel, onShowOnMap, onSave, onChoose, chosen
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={hotel.bookingUrl} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-2 text-xs">Prices <ExternalLink className="h-3.5 w-3.5" /></a>
         <a href={hotel.reviewsUrl} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-2 text-xs">Reviews <ExternalLink className="h-3.5 w-3.5" /></a>
-        {onShowOnMap && <button onClick={() => onShowOnMap(hotel)} className="btn-ghost px-3 py-2 text-xs"><MapPin className="h-3.5 w-3.5" /> Map</button>}
         {onChoose && (
           <button onClick={() => onChoose(chosen ? null : hotel)} className={`${chosen ? 'btn-ghost' : 'btn-primary'} px-3 py-2 text-xs`}>
             {chosen ? <><Check className="h-3.5 w-3.5" /> My stay · remove</> : 'Choose for trip'}

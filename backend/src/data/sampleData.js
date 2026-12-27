@@ -10,9 +10,9 @@ export const SAMPLE_HOTELS = [
 ];
 
 export const SAMPLE_RECOMMENDATIONS = [
-  { destination: 'Lisbon', country: 'Portugal', reason: 'Old streets, sea views and good food at fair prices.', bestTimeToVisit: 'Apr to Jun', estimatedDailyBudgetUSD: 90 },
-  { destination: 'Hoi An', country: 'Vietnam', reason: 'A walkable old town close to quiet beaches.', bestTimeToVisit: 'Feb to May', estimatedDailyBudgetUSD: 45 },
-  { destination: 'Udaipur', country: 'India', reason: 'Lakes, palaces and rooftop dinners.', bestTimeToVisit: 'Oct to Mar', estimatedDailyBudgetUSD: 40 },
+  { destination: 'Lisbon', country: 'Portugal', reason: 'Old streets, sea views and good food at fair prices.', bestTimeToVisit: 'Apr to Jun', dailyBudget: 7500 },
+  { destination: 'Hoi An', country: 'Vietnam', reason: 'A walkable old town close to quiet beaches.', bestTimeToVisit: 'Feb to May', dailyBudget: 3800 },
+  { destination: 'Udaipur', country: 'India', reason: 'Lakes, palaces and rooftop dinners.', bestTimeToVisit: 'Oct to Mar', dailyBudget: 3500 },
 ];
 
 export const SAMPLE_ITINERARY = {

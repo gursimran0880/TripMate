@@ -84,6 +84,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Numbered itinerary stops on the map */
 .map-pin { @apply grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 border-white text-xs font-bold text-white shadow-lg; }
 
+/* One of many places on the map */
+.map-dot { @apply h-4 w-4 cursor-pointer rounded-full border-2 border-white shadow; }
+
 /* Scrollable tab rows without a visible scrollbar */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

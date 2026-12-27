@@ -38,18 +38,24 @@ const CATEGORY_MAP = {
   hotels: 'hotel',
   restaurants: 'restaurant',
   attractions: 'tourist_attraction',
+  fuel: 'gas_station',
 };
 
 // Points of interest of one category around a coordinate (Mapbox Search Box API).
-export async function nearbyPlaces({ lng, lat, category, limit = 10 }) {
+// Mapbox gives at most 25 per request. `bbox` is [west, south, east, north].
+export async function nearbyPlaces({ lng, lat, category, limit = 10, bbox }) {
   const mapboxCategory = CATEGORY_MAP[category];
-  const url = `https://api.mapbox.com/search/searchbox/v1/category/${mapboxCategory}?proximity=${lng},${lat}&limit=${limit}&language=en&access_token=${token()}`;
+  const area = bbox ? `&bbox=${bbox.join(',')}` : '';
+  const url = `https://api.mapbox.com/search/searchbox/v1/category/${mapboxCategory}?proximity=${lng},${lat}&limit=${limit}${area}&language=en&access_token=${token()}`;
   const data = await getJson(url, 'Mapbox places');
   return data.features.map((f) => ({
     id: f.properties.mapbox_id,
     name: f.properties.name,
     address: f.properties.full_address || f.properties.address || '',
     category,
+    types: f.properties.poi_category || [], // e.g. ['food', 'indian restaurant']
+    phone: f.properties.metadata?.phone,
+    website: f.properties.metadata?.website,
     lng: f.geometry.coordinates[0],
     lat: f.geometry.coordinates[1],
   }));

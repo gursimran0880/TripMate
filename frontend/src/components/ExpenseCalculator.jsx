@@ -8,7 +8,7 @@ import Card from './Card';
  * Expense tracker. Controlled: the parent owns `expenses` and persists them
  * (e.g. into a trip). Shows total, per-category bars and remaining budget.
  */
-export default function ExpenseCalculator({ expenses, onChange, budget, currency = 'USD' }) {
+export default function ExpenseCalculator({ expenses, onChange, budget, currency = 'INR' }) {
   const [draft, setDraft] = useState({ title: '', amount: '', category: 'Food' });
 
   const total = expenses.reduce((s, e) => s + Number(e.amount), 0);

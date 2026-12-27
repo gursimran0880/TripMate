@@ -10,6 +10,7 @@ export const MARKER_COLORS = {
   hotels: '#15804b',
   restaurants: '#d9622b',
   attractions: '#2563a8',
+  fuel: '#7a3fa0',
   destination: '#0d4f30',
   start: '#1f9d5f',
   end: '#c8322b',
@@ -23,17 +24,20 @@ const NONE = []; // shared, so a map without markers or routes doesn't redraw on
  * Reusable Mapbox map.
  * Props:
  *  - center: { lng, lat }        -> map flies here when it changes
- *  - markers: [{ id, lng, lat, category, title, subtitle }]
+ *  - markers: [{ id, lng, lat, category, title, subtitle, label, size }] -> size 'small' draws a dot, for long lists
  *  - routes:  [{ id, geometry }] -> GeoJSON lines; `selectedRouteId` is highlighted
  *  - fitMarkers                  -> zoom to show every marker when the list changes
+ *  - onMarkerClick(marker)
  *  - onMapClick({ lng, lat })    -> e.g. to pick a route start/end point
  */
-export default function MapView({ center, zoom = 12, markers = NONE, routes = NONE, fitMarkers = false, selectedRouteId, onMapClick, className = '' }) {
+export default function MapView({ center, zoom = 12, markers = NONE, routes = NONE, fitMarkers = false, selectedRouteId, onMapClick, onMarkerClick, className = '' }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRefs = useRef([]);
   const clickRef = useRef(onMapClick);
   clickRef.current = onMapClick; // always call the latest callback
+  const markerClickRef = useRef(onMarkerClick);
+  markerClickRef.current = onMarkerClick;
 
   // 1. Create the map once
   useEffect(() => {
@@ -70,10 +74,12 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
         `<strong>${escapeHtml(m.title)}</strong>${m.subtitle ? `<br/><span style="opacity:.7;font-size:12px">${escapeHtml(m.subtitle)}</span>` : ''}`,
       );
       const color = MARKER_COLORS[m.category] || '#15804b';
-      return new mapboxgl.Marker(m.label ? { element: numberedPin(m.label, color) } : { color })
+      const marker = new mapboxgl.Marker(m.label || m.size === 'small' ? { element: pin(m.label, color) } : { color })
         .setLngLat([m.lng, m.lat])
         .setPopup(popup)
         .addTo(map);
+      marker.getElement().addEventListener('click', () => markerClickRef.current?.(m));
+      return marker;
     });
     if (fitMarkers && markers.length) {
       const bounds = markers.reduce((b, m) => b.extend([m.lng, m.lat]), new mapboxgl.LngLatBounds());
@@ -131,12 +137,12 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
   return <div ref={containerRef} className={`overflow-hidden rounded-2xl ${className}`} />;
 }
 
-// Round pin with a label, used for the order of an itinerary's stops
-function numberedPin(label, color) {
+// Round pin with a label, used for the order of an itinerary's stops. Without a label it is a small dot.
+function pin(label, color) {
   const el = document.createElement('div');
-  el.className = 'map-pin';
+  el.className = label ? 'map-pin' : 'map-dot';
   el.style.background = color;
-  el.textContent = label;
+  if (label) el.textContent = label;
   return el;
 }
 

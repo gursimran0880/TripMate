@@ -16,7 +16,7 @@ export default function Profile() {
   const { user, signOut, setProfile } = useAuthStore();
   const navigate = useNavigate();
   const { data, loading, error, reload } = useAsync(() => extrasService.profile(), []);
-  const [form, setForm] = useState({ full_name: '', home_currency: 'USD', travel_style: '' });
+  const [form, setForm] = useState({ full_name: '', home_currency: 'INR', travel_style: '' });
   const [saving, setSaving] = useState(false);
 
   // Fill the form once the profile loads
@@ -24,7 +24,7 @@ export default function Profile() {
     if (data?.profile) {
       setForm({
         full_name: data.profile.full_name || '',
-        home_currency: data.profile.home_currency || 'USD',
+        home_currency: data.profile.home_currency || 'INR',
         travel_style: data.profile.travel_style || '',
       });
     }

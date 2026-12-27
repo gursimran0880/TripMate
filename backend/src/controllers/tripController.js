@@ -51,17 +51,17 @@ export async function hotels(req, res) {
 // GET /api/trips/:id/similar -> destinations like this one that the user has no trip to yet
 export async function similar(req, res) {
   const trip = await loadTrip(req);
-  if (!env.geminiKey) return res.json({ recommendations: SAMPLE_RECOMMENDATIONS, demo: true });
+  if (!env.geminiKey) return res.json({ recommendations: SAMPLE_RECOMMENDATIONS, currency: 'INR', demo: true });
   const [itinerary, others] = await Promise.all([
     loadItinerary(trip),
     db().from('trips').select('destination').eq('user_id', req.user.id).neq('id', trip.id).limit(50),
   ]);
   const visited = [...new Set(unwrap(others).map((t) => t.destination))].sort();
-  const key = JSON.stringify([trip.id, trip.destination, trip.itinerary_id, visited]);
+  const key = JSON.stringify([trip.id, trip.destination, trip.itinerary_id, visited, trip.currency]);
   const result = await cachedSimilar(key, async () => {
-    const json = await generateJson(similarTripsPrompt({ destination: trip.destination, style: itinerary?.travel_style, plan: itinerary?.plan, visited }));
+    const json = await generateJson(similarTripsPrompt({ destination: trip.destination, currency: trip.currency, style: itinerary?.travel_style, plan: itinerary?.plan, visited }));
     if (!Array.isArray(json?.recommendations)) throw new AppError('AI returned an unreadable response, please try again', 502);
     return json.recommendations;
   });
-  res.json({ recommendations: result });
+  res.json({ recommendations: result, currency: trip.currency });
 }
