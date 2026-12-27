@@ -16,7 +16,7 @@ import { tripService } from '../services/tripService';
 import { weatherService } from '../services/weatherService';
 import { useAuthStore, useHomeCurrency } from '../store/authStore';
 
-const EMPTY_FORM = { origin: '', destination: '', startDate: '', days: 3, budget: '', currency: '', travelStyle: '', travelers: 1, interests: '' };
+const EMPTY_FORM = { origin: '', destination: '', startDate: '', days: '', budget: '', currency: '', travelStyle: '', travelers: '', interests: '' };
 
 // The AI plans around the weather, but a plan without it is better than no plan.
 function weatherOrNothing({ destination, startDate, days }) {
@@ -111,7 +111,7 @@ export default function Planner() {
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* ---------- Form ---------- */}
         <Card className="h-fit lg:sticky lg:top-8">
-          <form onSubmit={generate} className="space-y-4">
+          <form onSubmit={generate} autoComplete="off" className="space-y-4">
             <div>
               <label className="label" htmlFor="origin">Starting from</label>
               <PlaceSearch id="origin" required minLength={2} maxLength={100} destinationsOnly value={form.origin} onChange={(origin) => set('origin', origin)} placeholder="e.g. Delhi, India" />
@@ -127,11 +127,11 @@ export default function Planner() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="label" htmlFor="days">Days, with travel</label>
-                <input id="days" type="number" min="1" max="14" required value={form.days} onChange={update('days')} className="input" />
+                <input id="days" type="number" min="1" max="14" required placeholder="e.g. 4" value={form.days} onChange={update('days')} className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="travelers">Travellers</label>
-                <input id="travelers" type="number" min="1" max="20" required value={form.travelers} onChange={update('travelers')} className="input" />
+                <input id="travelers" type="number" min="1" max="20" required placeholder="e.g. 2" value={form.travelers} onChange={update('travelers')} className="input" />
               </div>
             </div>
             <div className="grid grid-cols-[1fr_100px] gap-3">
@@ -182,7 +182,7 @@ export default function Planner() {
           <AnimatePresence mode="wait">
             {status === 'generating' && (
               <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="card rounded-2xl">
-                <Loader label="Building your trip. This usually takes 20 to 50 seconds." />
+                <Loader label="Building your trip. This usually takes 20 to 50 seconds, or longer if it has to be reworked to fit your budget." />
               </motion.div>
             )}
             {!plan && status !== 'generating' && (

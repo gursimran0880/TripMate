@@ -28,7 +28,7 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
   const message = {
     searching: 'Searching...',
     done: isField ? 'No matching place. You can still use what you typed.' : 'No matching place found.',
-    failed: `Suggestions aren't available: ${failure}.${isField ? ' You can still type a place.' : ''}`,
+    failed: `Suggestions aren't available: ${failure.replace(/[.?!]$/, '')}.${isField ? ' You can still type a place.' : ''}`,
   }[status];
 
   useEffect(() => {

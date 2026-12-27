@@ -112,14 +112,16 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
           </ol>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-mist p-3 text-sm">
-              <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Utensils className="h-4 w-4 text-leaf-600" /> Food</p>
-              {day.food?.map((f, k) => (
-                <p key={k} className="text-muted">
-                  <span className="text-body">{f.meal}:</span> {f.suggestion}
-                </p>
-              ))}
-            </div>
+            {day.food?.length > 0 && (
+              <div className="rounded-xl bg-mist p-3 text-sm">
+                <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Utensils className="h-4 w-4 text-leaf-600" /> Food</p>
+                {day.food?.map((f, k) => (
+                  <p key={k} className="text-muted">
+                    <span className="text-body">{f.meal}:</span> {f.suggestion}
+                  </p>
+                ))}
+              </div>
+            )}
             <div className="rounded-xl bg-mist p-3 text-sm">
               <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Bus className="h-4 w-4 text-leaf-600" /> Transport</p>
               <p className="text-muted">{day.transport}</p>
