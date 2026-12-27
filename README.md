@@ -170,7 +170,7 @@ MAPBOX_TOKEN=
 - `POST /api/chat` loads the last 20 messages of the conversation, sends them to Gemini as context, saves both messages to `chats`, and returns the reply.
 - The UI has a floating bubble on computers (`FloatingChat`), a Chat tab on phones, and a full ChatGPT-style page with conversation history (`/chat`). Both use the same `ChatWindow` component.
 - **Voice assistant:** the 🎤 button uses the browser's free Web Speech API for speech-to-text, and the 🔊 icon on a reply reads it aloud. This works best in Chrome and Edge.
-- **When Gemini is busy:** a request is retried once, then sent to the backup models in `services/geminiRetry.js`.
+- **When Gemini is busy:** if the main model fails or takes over 10 seconds, the backup models in `services/geminiRetry.js` start too, and the first answer is used.
 - **Itineraries:** `POST /api/itineraries/generate` uses `responseMimeType: 'application/json'` so Gemini returns structured JSON (days → activities, food, transport, costs, budget breakdown, safety and packing tips). That JSON is rendered by `ItineraryDetail`.
 
 ## 6️⃣ Weather (OpenWeather)
