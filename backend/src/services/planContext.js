@@ -43,9 +43,10 @@ const MAX_KM = 200; // a state's middle can be this far from its towns
 const COMMON_WORDS = /\b(the|hotels?|resorts?|hostels?|guest|house|homestay|inn|villas?|and|spa|by)\b/g;
 const words = (name) => name.toLowerCase().replace(COMMON_WORDS, ' ').match(/[\p{L}\p{N}]+/gu) || [];
 
-export function sameHotel(a, b) {
-  const [wanted, found] = [words(a), words(b)];
-  return wanted.length > 0 && wanted.every((w) => found.includes(w));
+// The map's name may add where the hotel is ("Snow Valley Manali"), but any other extra word means a different hotel.
+export function sameHotel(name, foundName, where = '') {
+  const [wanted, found, places] = [words(name), words(foundName), words(where)];
+  return wanted.length > 0 && wanted.every((w) => found.includes(w)) && found.every((w) => wanted.includes(w) || places.includes(w));
 }
 
 // Looks each suggested hotel up on the map, as the AI can name places that don't exist.
@@ -58,7 +59,7 @@ export async function checkHotels(hotels, center, destination) {
       checked.map(async (hotel) => {
         try {
           const found = await searchPoi([hotel.name, hotel.area, destination].filter(Boolean).join(', ').slice(0, 200), center);
-          hotel.onMap = Boolean(found) && sameHotel(hotel.name, found.name) && distanceKm(found, center) <= MAX_KM;
+          hotel.onMap = Boolean(found) && sameHotel(hotel.name, found.name, `${hotel.area} ${destination}`) && distanceKm(found, center) <= MAX_KM;
         } catch (err) {
           console.warn(`Could not check "${hotel.name}":`, err.message);
         }

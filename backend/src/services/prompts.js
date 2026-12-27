@@ -72,7 +72,8 @@ Rules:
 - Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
 - Keep the total estimated cost, including the journey both ways and the hotel, within the budget. If that isn't possible, say so in "summary".
 - All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
-- Give every activity and meal an estimatedCost. In "budgetBreakdown",
+- Give every activity and meal an estimatedCost. Use 0 for the journey there, the journey back and hotel check-in, as those
+  costs are counted elsewhere. In "budgetBreakdown",
   "transport" includes the journey both ways and "accommodation" is the hotel for all nights.
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
@@ -88,7 +89,7 @@ Respond ONLY with JSON in exactly this shape:
     "reason": string,
     "legs": [ { "from": string, "to": string, "mode": string, "departs": string (e.g. "Day 1, evening"), "arrives": string (e.g. "Day 2, morning"), "duration": string, "estimatedCost": number, "note": string } ],
     "returnTrip": string (one sentence: when to leave and how),
-    "options": [ { "mode": string, "duration": string, "estimatedCost": number (one way), "note": string } ]
+    "options": [ { "mode": string, "duration": string, "estimatedCost": number (one way, all ${travelers} traveller(s) together), "note": string } ]
   },
   "hotels": [ { "name": string, "area": string, "level": "Budget|Mid-range|Luxury", "pricePerNight": number, "reason": string } ],
   "days": [
