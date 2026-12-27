@@ -10,10 +10,10 @@ const FAR_KM = 25; // used when there is little nearby, such as in the hills
 const ENOUGH = 20;
 
 // Mapbox lists many other things as hotels and petrol stations: shops, garages, even people's names.
-const FUEL = /petrol|fuel|diesel|pump|filling|\bcng\b|(service|gas) station|\boil\b|indian ?oil|iocl|bharat|bpcl|hindustan|hpcl|\bhp\b|shell|reliance|\bjio|nayara|essar|\bbp\b|total|esso|exxon|mobil|chevron|texaco|caltex|petronas|repsol/i;
-const NOT_FUEL = /pollution|\bpuc\b|charging|\bev\b|cylinder|\blpg\b|indane|gas (agency|service)|bharat ?gas|hp gas|parking|garage/i;
-const HOTEL = /hotel|motel|hostel|\binns?\b|resort|guest|lodge|lodging|stay|palace|residency|residence|suites?|villa|cottage|retreat|b ?& ?b|\bbnb\b|oyo|treebo|house|haveli|\bcamps?\b|rooms?|ymca|ywca|bhaw?van|dharamshala/i;
-const NOT_HOTEL = /medical|pharmacy|chemist|clinic|hospital|travels|\bstores?\b|property dealer/i;
+const FUEL = /petrol|fuel|diesel|pump|filling|\bcng\b|(service|gas) station|\boil\b|indian ?oil|iocl|bharat|bpcl|hindustan|hpcl|\bhp\b|shell|reliance|\bjio|nayara|essar|\bbp\b|total|esso|exxon|mobil|chevron|texaco|caltex|petronas|repsol|\bigl\b|indraprastha gas|\bcoco\b/i;
+const NOT_FUEL = /pollution|\bpuc\b|charging|\bev\b|cylinder|\blpg\b|indane|gas (agency|service)|bharat ?gas|hp gas|parking|garage|booster|water/i;
+const HOTEL = /hotel|motel|hostel|\binns?\b|resort|guest|lodge|lodging|stay|palace|residency|residence|suites?|villa|cottage|retreat|b ?& ?b|\bbnb\b|oyo|treebo|house|haveli|\bcamps?\b|rooms?|ymca|ywca|bha[vw]an|annexe|dharamshala/i;
+const NOT_HOTEL = /medical|pharmacy|chemist|clinic|hospital|travels|\bstores?\b|property dealer|salon|\bfoods?\b|private limited/i;
 
 export function looksRight(place, category) {
   if (category === 'fuel') return FUEL.test(place.name) && !NOT_FUEL.test(place.name);
