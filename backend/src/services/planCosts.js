@@ -5,8 +5,8 @@ const listOf = (items) => (Array.isArray(items) ? items.filter(Boolean) : []);
 
 /**
  * Works out what a plan costs from the prices in it. The AI's own totals can't be used: it leaves
- * things out and adds up wrongly. The total counts one hotel, marked `counted`: the first one that
- * fits the budget, or the cheapest if none does. Hotels that would go over the budget are left out.
+ * things out and adds up wrongly. The total counts one hotel, marked `counted` and listed first: the
+ * best one that fits the budget, or the cheapest if none does. Hotels over the budget are left out.
  * Running it again on its own result is fine, for example after the hotels were put in another order.
  */
 export function costPlan(plan, { days: dayCount, travelers = 1, budget }) {
@@ -31,7 +31,10 @@ export function costPlan(plan, { days: dayCount, travelers = 1, budget }) {
   const stayCost = (hotel) => (hotel ? hotel.pricePerNight * stay.nights * stay.rooms : 0);
 
   const cheapestFirst = [...plan.hotels].sort((a, b) => a.pricePerNight - b.pricePerNight);
-  const affordable = plan.hotels.filter((h) => withoutHotel + stayCost(h) <= budget);
+  // Best first, but a hotel that wasn't found on the map comes after the others
+  const affordable = cheapestFirst
+    .filter((h) => withoutHotel + stayCost(h) <= budget)
+    .sort((a, b) => (a.onMap === false) - (b.onMap === false) || b.pricePerNight - a.pricePerNight);
   const shown = affordable.length ? affordable : cheapestFirst.slice(0, 2);
   const counted = shown[0];
   const accommodation = stayCost(counted);

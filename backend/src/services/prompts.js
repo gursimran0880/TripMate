@@ -70,11 +70,12 @@ Rules:
 - Order each day's activities as the shortest sensible route. "getThere" says how to reach the activity from the previous place,
   with the best mode and a time that fits the real distance, e.g. "Taxi, 20 min". Keep each day within one part of the region.
 - Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
-- The budget is a hard limit. The app adds up: "legs" + "returnCost" + the first hotel's pricePerNight x nights x rooms + every
+- The budget is a hard limit. The app adds up: "legs" + "returnCost" + the best affordable hotel's pricePerNight x nights x rooms + every
   activity, meal and "transportCost" + "misc". Add this up yourself before you answer. It must come to between 85% and 100% of
   ${budget} ${currency}, never more. If it is too high,
   choose a cheaper way to travel, a simpler hotel and free sights. Keep every price realistic: never lower a price just to fit.
-  Only if even the cheapest real choices cost more, say so in "summary".
+  Only if even the cheapest real choices cost more, say so in "summary". Also say so there if the budget is too low for a real
+  "${travelStyle}" trip. Do not write a total in "summary".
 - Every hotel in "hotels" must be affordable within this budget for all nights and rooms. "rooms" must be enough for ${travelers} traveller(s).
 - All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
 - Give every activity and meal an estimatedCost, and every day a "transportCost" for getting around that day. The journey there and
@@ -123,8 +124,9 @@ export function cheaperPlanPrompt(prompt, plan, { budget, currency }) {
 
 You already made the plan below. It costs ${total} ${currency}, which is ${total - budget} ${currency} over the budget of ${budget} ${currency}.
 Counted: ${Object.entries(budgetBreakdown).map(([k, v]) => `${k} ${v}`).join(', ')}.
-Return the whole plan again in the same JSON shape, changed so that it really costs less: cheaper transport, cheaper hotels, free or
-low-cost activities, simpler food. Keep what already works. Do not just write lower prices for the same things.
+Return the whole plan again in the same JSON shape, changed so that it comes to between 90% and 100% of the budget. Save
+${total - budget} ${currency} or slightly more, not much more: swap only as many things as that takes, such as transport, hotels, paid
+activities or meals, for cheaper ones. Everything you keep also keeps its price.
 
 ${JSON.stringify(rest)}`;
 }

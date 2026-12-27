@@ -24,6 +24,8 @@ test('the total is added up from the prices in the plan', () => {
 
 test('only hotels that fit the budget are shown, or the cheapest ones if none does', () => {
   assert.deepEqual(costPlan(plan, input).hotels.map((h) => [h.name, h.counted]), [['Mid', true], ['Small', undefined]]);
+  const unsure = plan.hotels.map((h) => ({ ...h, onMap: h.name !== 'Mid' }));
+  assert.deepEqual(costPlan({ ...plan, hotels: unsure }, input).hotels.map((h) => h.name), ['Small', 'Mid']);
   const tight = costPlan(plan, { ...input, budget: 5000 });
   assert.deepEqual(tight.hotels.map((h) => h.name), ['Small', 'Mid']);
   assert.equal(tight.totalEstimatedCost, 9100);
