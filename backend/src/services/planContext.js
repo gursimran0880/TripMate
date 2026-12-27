@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { drivingDistance, geocode, nearbyPlaces } from './mapboxService.js';
 
+const TOWN_TYPES = ['place', 'locality'];
 const MAX_WAIT_MS = 5_000; // the AI needs the rest of the time
 
 const orNull = (promise) =>
@@ -22,7 +23,8 @@ export async function planContext({ origin, destination }) {
     if (!to) return;
     await Promise.all([
       from && orNull(drivingDistance(from, to)).then((road) => (context.road = road)),
-      orNull(nearbyPlaces({ lng: to.lng, lat: to.lat, category: 'hotels', limit: 15 })).then((hotels) => (context.hotels = hotels || [])),
+      // The middle of a state or country says nothing about where to stay, so only look around towns
+      TOWN_TYPES.includes(to.type) && orNull(nearbyPlaces({ lng: to.lng, lat: to.lat, category: 'hotels', limit: 15 })).then((hotels) => (context.hotels = hotels || [])),
     ]);
   };
   let timer;

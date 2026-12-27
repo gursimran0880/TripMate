@@ -9,10 +9,13 @@ const input = { origin: 'Delhi, India', destination: 'Manali, India', startDate:
 test('odd values from the AI are dropped, not passed on', () => {
   const plan = cleanPlan({
     title: 'T',
+    totalEstimatedCost: 1,
+    budgetBreakdown: { food: 300, transport: '200', misc: null },
     travel: { recommendedMode: 'Bus', legs: [{ from: 'Delhi', to: 'Manali', mode: 'Bus', estimatedCost: '900' }, 'then walk'], options: null },
     hotels: [{ name: 'A', pricePerNight: null, area: { city: 'x' } }, { area: 'no name' }],
   });
   assert.equal(plan.title, 'T');
+  assert.equal(plan.totalEstimatedCost, 500);
   assert.deepEqual(plan.travel.legs, [{ from: 'Delhi', to: 'Manali', mode: 'Bus', duration: '', estimatedCost: 900, note: '' }]);
   assert.deepEqual(plan.travel.options, []);
   assert.deepEqual(plan.hotels, [{ name: 'A', area: '', level: '', pricePerNight: 0, reason: '' }]);
@@ -22,8 +25,8 @@ test('odd values from the AI are dropped, not passed on', () => {
 test('the prompt has the starting point, the drive, the weather and nearby hotels when they are known', () => {
   const day = { kind: 'forecast', description: 'rain', min: 1, max: 6, rainChance: 80, rainMm: 4 };
   const valid = schemas.itineraryInput.parse({ ...input, weather: [day, { ...day, min: null, max: null }] });
-  const full = itineraryPrompt(valid, { road: { distanceKm: 540, hours: 11.5 }, hotels: [{ name: 'Hotel One' }] });
-  for (const part of ['starting from Delhi, India on 2027-01-10', '540 km', 'Day 1: rain, 1 to 6 °C, 80% chance of rain', 'Hotel One']) assert.ok(full.includes(part), part);
+  const full = itineraryPrompt(valid, { road: { distanceKm: 540, hours: 11.5 }, hotels: [{ name: 'Hotel One', address: 'Mall Road' }] });
+  for (const part of ['starting from Delhi, India on 2027-01-10', '540 km', 'Day 1: rain, 1 to 6 °C, 80% chance of rain', 'Hotel One, Mall Road']) assert.ok(full.includes(part), part);
   assert.ok(!full.includes('- Day 2:'));
   assert.doesNotMatch(itineraryPrompt(schemas.itineraryInput.parse(input)), /undefined|null|Weather at the destination/);
 });

@@ -38,20 +38,28 @@ starting from ${origin} on ${startDate}, for ${travelers} traveller(s) with a TO
 ${interests ? `Interests: ${interests}.` : ''}
 ${road ? `The drive from ${origin} to ${destination} is ${road.distanceKm} km and about ${road.hours} hours without stops.` : ''}
 ${known.length ? `Weather at the destination:\n${known.join('\n')}` : ''}
-${hotels.length ? `Hotels on the map near the centre: ${hotels.map((h) => h.name).join('; ')}.` : ''}
+${hotels.length ? `Hotels on the map near the centre: ${hotels.map((h) => [h.name, h.address].filter(Boolean).join(', ')).join('; ')}.` : ''}
 
 Rules:
-- The ${days} days include the journey there and back. Leave time for it on the first and last day.
+- The ${days} days include the journey there and back. The traveller is at home until the morning of day 1 (${startDate}) and is
+  home again by the end of day ${days}, or by the next morning if the way back is overnight. An overnight journey out leaves
+  in the evening of day 1.
+- Days follow the real clock. While the traveller is on the way, that day's activities are the journey itself. Sightseeing starts
+  only after arrival and check-in, and stops in time for the way back.
 - "travel": find the best way from ${origin} to ${destination} for this budget, style and group. Compare the realistic modes
   (flight, train, bus, car) and recommend one. "legs" is the whole one-way route in order, door to door, including changes and
-  the last stretch from the station or airport. Do not invent flight, train or bus numbers or exact departure times.
+  the last stretch from the station or airport. Do not give names, numbers or exact departure times
+  of flights, trains or buses. Use the same stations and airports everywhere in the plan.
 - "hotels": 4 real places to stay that you are confident exist, with at least 2 price levels that fit the budget, close to the
-  planned sights. Use the hotels listed above only when they suit.
+  planned sights. Use a hotel listed above only when it suits and is a real hotel, not a restaurant. "area" is where the hotel
+  actually is: for a listed hotel, take it from the address. Leave a hotel out if you are not sure where it is.
 - Order each day's activities as the shortest sensible route. "getThere" says how to reach the activity from the previous place,
-  with the best mode and time, e.g. "Taxi, 20 min".
+  with the best mode and a time that fits the real distance, e.g. "Taxi, 20 min". Keep each day within one part of the region.
 - Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
 - Keep the total estimated cost, including the journey both ways and the hotel, within the budget. If that isn't possible, say so in "summary".
-- All costs are in ${currency} for the whole group, except "pricePerNight", which is for one room.
+- All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
+- "dailyCost" is that day's activities, food and local transport, without the journey and the hotel. In "budgetBreakdown",
+  "transport" includes the journey both ways and "accommodation" is the hotel for all nights.
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
 
