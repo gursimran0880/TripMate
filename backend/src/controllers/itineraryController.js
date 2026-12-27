@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { SAMPLE_ITINERARY } from '../data/sampleData.js';
 import { checkHotels, planContext } from '../services/planContext.js';
+import { costPlan } from '../services/planCosts.js';
 import { makePlan } from '../services/tripPlanner.js';
 import { AppError } from '../utils/AppError.js';
 import { db, unwrap } from './db.js';
@@ -11,8 +12,9 @@ export async function generateItinerary(req, res) {
   const { origin, startDate, budget, destination } = input;
   if (!env.geminiKey) return res.json({ plan: { ...SAMPLE_ITINERARY, origin, startDate }, demo: true });
   const context = await planContext(input);
-  const plan = await makePlan(input, context);
-  plan.hotels = await checkHotels(plan.hotels, context.center, destination);
+  const draft = await makePlan(input, context);
+  const hotels = await checkHotels(draft.hotels, context.center, destination);
+  const plan = costPlan({ ...draft, hotels }, input); // so the total counts a hotel that is on the map, if there is one
   // Kept inside the plan, so a saved itinerary can still show its route and weather
   res.json({ plan: { ...plan, origin, startDate, budget } });
 }

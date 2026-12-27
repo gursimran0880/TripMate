@@ -70,16 +70,16 @@ Rules:
 - Order each day's activities as the shortest sensible route. "getThere" says how to reach the activity from the previous place,
   with the best mode and a time that fits the real distance, e.g. "Taxi, 20 min". Keep each day within one part of the region.
 - Plan around the weather: indoor or sheltered activities when rain is likely, outdoor ones on clear days.
-- The budget is a hard limit for everything: the journey both ways, hotel, food, local transport and activities. Add up
-  "budgetBreakdown" before you answer. It must come to between 85% and 100% of ${budget} ${currency}, never more. If it is too high,
+- The budget is a hard limit. The app adds up: "legs" + "returnCost" + the first hotel's pricePerNight x nights x rooms + every
+  activity, meal and "transportCost" + "misc". Add this up yourself before you answer. It must come to between 85% and 100% of
+  ${budget} ${currency}, never more. If it is too high,
   choose a cheaper way to travel, a simpler hotel and free sights. Keep every price realistic: never lower a price just to fit.
   Only if even the cheapest real choices cost more, say so in "summary".
-- Every hotel in "hotels" must be affordable within this budget: its pricePerNight times the nights and rooms needed is no more
-  than "accommodation".
+- Every hotel in "hotels" must be affordable within this budget for all nights and rooms. "rooms" must be enough for ${travelers} traveller(s).
 - All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
-- Give every activity and meal an estimatedCost. Use 0 for the journey there, the journey back and hotel check-in, as those
-  costs are counted elsewhere. In "budgetBreakdown",
-  "transport" includes the journey both ways and "accommodation" is the hotel for all nights.
+- Give every activity and meal an estimatedCost, and every day a "transportCost" for getting around that day. The journey there and
+  back is only in "legs" and "returnCost". An activity that is part of the journey has "kind": "journey", and check-in or check-out
+  has "kind": "hotel".
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
 
@@ -88,27 +88,29 @@ Respond ONLY with JSON in exactly this shape:
   "title": string,
   "summary": string,
   "currency": "${currency}",
-  "totalEstimatedCost": number,
   "travel": {
     "recommendedMode": string,
     "reason": string,
     "legs": [ { "from": string, "to": string, "mode": string, "departs": string (e.g. "Day 1, evening"), "arrives": string (e.g. "Day 2, morning"), "duration": string, "estimatedCost": number, "note": string } ],
     "returnTrip": string (one sentence: when to leave and how),
+    "returnCost": number (the whole way back, for the group),
     "options": [ { "mode": string, "duration": string, "estimatedCost": number (one way, all ${travelers} traveller(s) together), "note": string } ]
   },
   "hotels": [ { "name": string, "area": string, "level": "Budget|Mid-range|Luxury", "pricePerNight": number, "reason": string } ],
+  "stay": { "nights": number, "rooms": number },
   "days": [
     {
       "day": number,
       "theme": string,
       "activities": [
-        { "time": "Morning|Afternoon|Evening", "title": string, "place": string, "getThere": string, "description": string, "estimatedCost": number }
+        { "time": "Morning|Afternoon|Evening", "kind": "sight|journey|hotel", "title": string, "place": string, "getThere": string, "description": string, "estimatedCost": number }
       ],
       "food": [ { "meal": "Breakfast|Lunch|Dinner", "suggestion": string, "estimatedCost": number } ],
-      "transport": string
+      "transport": string,
+      "transportCost": number
     }
   ],
-  "budgetBreakdown": { "accommodation": number, "food": number, "transport": number, "activities": number, "misc": number },
+  "budgetBreakdown": { "misc": number },
   "safetyTips": [string],
   "packingTips": [string]
 }`.trim();
@@ -116,14 +118,15 @@ Respond ONLY with JSON in exactly this shape:
 
 // Asks for the same plan again, made cheaper.
 export function cheaperPlanPrompt(prompt, plan, { budget, currency }) {
-  const total = plan.totalEstimatedCost;
+  const { totalEstimatedCost: total, budgetBreakdown, ...rest } = plan;
   return `${prompt}
 
 You already made the plan below. It costs ${total} ${currency}, which is ${total - budget} ${currency} over the budget of ${budget} ${currency}.
+Counted: ${Object.entries(budgetBreakdown).map(([k, v]) => `${k} ${v}`).join(', ')}.
 Return the whole plan again in the same JSON shape, changed so that it really costs less: cheaper transport, cheaper hotels, free or
 low-cost activities, simpler food. Keep what already works. Do not just write lower prices for the same things.
 
-${JSON.stringify({ ...plan, totalEstimatedCost: undefined })}`;
+${JSON.stringify(rest)}`;
 }
 
 export function tipsPrompt(destination) {
