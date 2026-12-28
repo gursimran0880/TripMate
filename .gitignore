@@ -1,4 +1,7 @@
 node_modules
+# Files with keys, including copies such as .env.local
 .env
+.env.*
+!.env.example
 dist
 .DS_Store
