@@ -3,6 +3,14 @@ import { amount } from './planParts.js';
 const sum = (values) => values.reduce((total, n) => total + amount.parse(n), 0);
 const listOf = (items) => (Array.isArray(items) ? items.filter(Boolean) : []);
 
+// Check-in and check-out are at the counted hotel, also if the AI wrote another one from its list there
+function atHotel(activity, hotels, { name, area }) {
+  const names = hotels.map((h) => h.name).sort((a, b) => b.length - a.length); // so "Zostel Jaipur" is found before "Zostel"
+  const anyHotel = new RegExp(names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+  const rename = (text) => (typeof text === 'string' ? text.replace(anyHotel, () => name) : text);
+  return { ...activity, title: rename(activity.title), description: rename(activity.description), getThere: rename(activity.getThere), place: [name, area].filter(Boolean).join(', ') };
+}
+
 /**
  * Works out what a plan costs from the prices in it. The AI's own totals can't be used: it leaves
  * things out and adds up wrongly. The total counts one hotel, marked `counted` and listed first: the
@@ -41,7 +49,7 @@ export function costPlan(plan, { days: dayCount, travelers = 1, budget }) {
 
   return {
     ...plan,
-    days,
+    days: counted ? days.map((d) => ({ ...d, activities: d.activities.map((a) => (a.kind === 'hotel' ? atHotel(a, plan.hotels, counted) : a)) })) : days,
     stay,
     hotels: shown.map(({ counted: _old, ...h }) => (h.name === counted.name ? { ...h, counted: true } : h)),
     budgetBreakdown: { accommodation, ...breakdown },

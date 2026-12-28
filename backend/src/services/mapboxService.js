@@ -26,12 +26,14 @@ export async function geocode(query, { limit = 5, kind } = {}) {
   }));
 }
 
-// Best match for a named sight or venue near a point (Search Box API; Geocoding v6 has no points of interest).
-export async function searchPoi(query, near) {
-  const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(query)}&proximity=${near.lng},${near.lat}&limit=1&language=en&access_token=${token()}`;
-  const [f] = (await getJson(url, 'Mapbox search')).features;
-  return f ? { name: f.properties.name, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] } : null;
+// Matches for a named sight or venue near a point, best first (Search Box API; Geocoding v6 has no points of interest).
+export async function searchPois(query, near, limit = 5) {
+  const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(query)}&proximity=${near.lng},${near.lat}&limit=${limit}&language=en&access_token=${token()}`;
+  const { features } = await getJson(url, 'Mapbox search');
+  return features.map((f) => ({ name: f.properties.name, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
 }
+
+export const searchPoi = async (query, near) => (await searchPois(query, near, 1))[0] || null;
 
 // Our friendly category names -> Mapbox Search Box category ids.
 const CATEGORY_MAP = {

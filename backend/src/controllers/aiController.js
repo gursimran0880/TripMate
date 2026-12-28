@@ -2,7 +2,11 @@ import { env } from '../config/env.js';
 import { generateJson } from '../services/geminiService.js';
 import { recommendationsPrompt, tipsPrompt } from '../services/prompts.js';
 import { withHomeCurrency } from './authController.js';
+import { AppError } from '../utils/AppError.js';
+import { createCache } from '../utils/cache.js';
 import { db, unwrap } from './db.js';
+
+const cachedTips = createCache({ ttlMs: 24 * 60 * 60 * 1000 }); // general tips stay the same, and each new set uses the AI
 
 // GET /api/ai/tips?destination=Tokyo
 export async function travelTips(req, res) {
@@ -16,7 +20,13 @@ export async function travelTips(req, res) {
       ],
     });
   }
-  res.json(await generateJson(tipsPrompt(req.valid.query.destination)));
+  const { destination } = req.valid.query;
+  const tips = await cachedTips(destination.toLowerCase(), async () => {
+    const answer = await generateJson(tipsPrompt(destination));
+    if (!Array.isArray(answer?.tips)) throw new AppError('AI returned an unreadable response, please try again', 502);
+    return answer.tips;
+  });
+  res.json({ tips });
 }
 
 // GET /api/ai/recommendations -> uses the user's saved places + profile as signals

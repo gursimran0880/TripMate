@@ -1,36 +1,37 @@
-import { Lightbulb, RefreshCw } from 'lucide-react';
-import { extrasService } from '../services/extrasService';
+import { Lightbulb } from 'lucide-react';
 import { useAsync } from '../hooks/useAsync';
+import { extrasService } from '../services/extrasService';
 import Card from './Card';
 import { Skeleton } from './Loader';
 
-// AI-generated quick tips for a destination.
-export default function TravelTips({ destination }) {
-  const { data: tips, loading, reload } = useAsync(() => extrasService.tips(destination), [destination], { immediate: !!destination });
+function Tips({ destination, auto }) {
+  const { data: tips, loading, run } = useAsync(() => extrasService.tips(destination), [destination], { immediate: auto });
 
-  if (!destination) return null;
   return (
     <Card>
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold text-ink">
-          <Lightbulb className="h-4 w-4 text-amber-600" /> AI tips for {destination}
-        </h3>
-        <button onClick={() => reload()} className="rounded-lg p-1.5 text-muted hover:bg-mist" aria-label="Refresh tips">
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-        </button>
-      </div>
+      <h3 className="mb-3 flex items-center gap-2 font-semibold text-ink">
+        <Lightbulb className="h-4 w-4 text-amber-600" /> AI tips for {destination}
+      </h3>
       {loading ? (
         <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div>
-      ) : (
+      ) : tips ? (
         <ul className="space-y-2">
-          {tips?.map((t, i) => (
+          {tips.map((t, i) => (
             <li key={i} className="rounded-xl bg-mist p-3 text-sm">
               <span className="text-xs font-semibold uppercase tracking-wide text-leaf-700">{t.category}</span>
               <p className="text-body">{t.tip}</p>
             </li>
           ))}
         </ul>
+      ) : (
+        <button onClick={() => run()} className="btn-ghost w-full">Get tips</button>
       )}
     </Card>
   );
+}
+
+// AI-generated quick tips for a destination. They use up AI requests, so they load when someone
+// asks for them. `auto` is for pages where the person has already asked.
+export default function TravelTips({ destination, auto = false }) {
+  return destination ? <Tips key={destination} destination={destination} auto={auto} /> : null;
 }

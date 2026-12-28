@@ -64,7 +64,7 @@ export const useAuthStore = create((set) => ({
   },
 
   signOut: async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' }); // other devices stay logged in
     set({ user: null, session: null, profile: null });
   },
 }));
