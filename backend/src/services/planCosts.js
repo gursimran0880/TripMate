@@ -8,7 +8,9 @@ function atHotel(activity, hotels, { name, area }) {
   const names = hotels.map((h) => h.name).sort((a, b) => b.length - a.length); // so "Zostel Jaipur" is found before "Zostel"
   const anyHotel = new RegExp(names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
   const rename = (text) => (typeof text === 'string' ? text.replace(anyHotel, () => name) : text);
-  return { ...activity, title: rename(activity.title), description: rename(activity.description), getThere: rename(activity.getThere), place: [name, area].filter(Boolean).join(', ') };
+  // A step such as "Check out and take the train" can be at the station, which stays as it is
+  const elsewhere = activity.place && !/hotel/i.test(activity.place) && rename(activity.place) === activity.place && !activity.place.includes(name);
+  return { ...activity, title: rename(activity.title), description: rename(activity.description), getThere: rename(activity.getThere), place: elsewhere ? activity.place : [name, area].filter(Boolean).join(', ') };
 }
 
 /**

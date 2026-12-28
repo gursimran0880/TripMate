@@ -83,7 +83,7 @@ Rules:
 - All costs, also in "legs" and "options", are in ${currency} for the whole group, except "pricePerNight", which is for one room.
 - Give every activity and meal an estimatedCost, and every day a "transportCost" for getting around that day. The journey there and
   back is only in "legs" and "returnCost". An activity that is part of the journey has "kind": "journey", and check-in or check-out
-  has "kind": "hotel".
+  has "kind": "hotel". Check-out and the journey home are always two separate activities.
 - Match the "${travelStyle}" style (e.g. Luxury = premium hotels/dining, Backpacking = hostels/street food).
 - Include at least 2 safety tips and 3 packing tips.
 
