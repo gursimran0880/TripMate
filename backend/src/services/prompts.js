@@ -60,6 +60,8 @@ Rules:
   morning, so day 1 has only the journey and check-in is on day 2. The way back works the same.
 - Count hotel nights only between arrival and leaving.
 - Events and markets must fall on a weekday when they are really held.
+- Plan each sight for a time and weekday when it is open. Monuments, forts, museums and temples often close around 5 pm, so put them
+  in the morning or afternoon, and use evenings for viewpoints, markets, food and shows.
 - "travel": find the best way from ${origin} to ${destination} for this budget, style and group. Compare the realistic modes
   (flight, train, bus, car) in "options", including the one you recommend. "legs" is the whole one-way route in order, door to door, including changes and
   the last stretch from the station or airport. Do not give names, numbers or exact departure times
