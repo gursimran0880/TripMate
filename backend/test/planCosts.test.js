@@ -43,5 +43,8 @@ test('check-in is at the hotel that is counted', () => {
   const result = costPlan({ ...plan, hotels, days: [{ day: 1, activities: [checkIn, sight] }] }, input);
   assert.deepEqual(result.days[0].activities.map((a) => a.title), ['Check in at Mid', sight.title]);
   assert.equal(result.days[0].activities[0].place, 'Mid, Station Road');
+  const place = (text) => costPlan({ ...plan, hotels, days: [{ day: 1, activities: [{ ...checkIn, place: text }] }] }, input).days[0].activities[0].place;
+  assert.equal(place('your hotel'), 'Mid, Station Road');
+  assert.equal(place('Jaipur Junction'), 'Jaipur Junction'); // checking out and leaving in one step
   assert.deepEqual(costPlan(result, input), result);
 });
