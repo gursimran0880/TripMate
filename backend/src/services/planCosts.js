@@ -3,14 +3,16 @@ import { amount } from './planParts.js';
 const sum = (values) => values.reduce((total, n) => total + amount.parse(n), 0);
 const listOf = (items) => (Array.isArray(items) ? items.filter(Boolean) : []);
 
+const STATION = /\b(station(?! road)|junction|airport|terminal|terminus|bus stand|bus stop)\b/i;
+
 // Check-in and check-out are at the counted hotel, also if the AI wrote another one from its list there
 function atHotel(activity, hotels, { name, area }) {
   const names = hotels.map((h) => h.name).sort((a, b) => b.length - a.length); // so "Zostel Jaipur" is found before "Zostel"
   const anyHotel = new RegExp(names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
   const rename = (text) => (typeof text === 'string' ? text.replace(anyHotel, () => name) : text);
   // A step such as "Check out and take the train" can be at the station, which stays as it is
-  const elsewhere = activity.place && !/hotel/i.test(activity.place) && rename(activity.place) === activity.place && !activity.place.includes(name);
-  return { ...activity, title: rename(activity.title), description: rename(activity.description), getThere: rename(activity.getThere), place: elsewhere ? activity.place : [name, area].filter(Boolean).join(', ') };
+  const atStation = STATION.test(activity.place) && rename(activity.place) === activity.place;
+  return { ...activity, title: rename(activity.title), description: rename(activity.description), getThere: rename(activity.getThere), place: atStation ? activity.place : [name, area].filter(Boolean).join(', ') };
 }
 
 /**
