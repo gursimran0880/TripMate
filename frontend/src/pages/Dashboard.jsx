@@ -67,7 +67,8 @@ export default function Dashboard() {
   const trips = useAsync(async () => (await tripService.list()).filter((t) => ['upcoming', 'ongoing'].includes(tripPhase(t))), []);
   const itineraries = useAsync(() => itineraryService.list(), []);
   const chats = useAsync(() => chatService.conversations(5), []);
-  const favorites = useAsync(() => placeService.list({ category: 'destination' }), []);
+  const places = useAsync(() => placeService.list(), []);
+  const favorites = places.data?.filter((p) => p.category === 'destination');
 
   // Weather for the next trip's destination (or where the person is)
   const nextTrip = trips.data?.[0];
@@ -101,7 +102,7 @@ export default function Dashboard() {
       <div className="mt-4 grid grid-cols-4 gap-1 sm:gap-2">
         <Stat to="/trips" label="Upcoming" value={trips.data?.length} />
         <Stat to="/trips?tab=itineraries" label="Itineraries" value={itineraries.data?.length} />
-        <Stat to="/trips?tab=places" label="Places" value={favorites.data?.length} />
+        <Stat to="/trips?tab=places" label="Places" value={places.data?.length} />
         <Stat to="/chat" label="Chats" value={chats.data?.length} />
       </div>
 
@@ -174,16 +175,16 @@ export default function Dashboard() {
 
           <Card>
             <h2 className="mb-3 font-display text-xl font-bold">Favorite destinations</h2>
-            {favorites.data?.length ? (
+            {favorites?.length ? (
               <div className="flex flex-wrap gap-2">
-                {favorites.data.map((p) => (
+                {favorites.map((p) => (
                   <Link key={p.id} to={`/planner?destination=${encodeURIComponent(p.name)}`} className="chip hover:border-leaf-300 hover:text-ink">
                     <MapPin className="h-3 w-3" /> {p.name}
                   </Link>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted">Bookmark places from the map or hotels page.</p>
+              <p className="text-sm text-muted">Bookmark a destination in Map Explorer to see it here.</p>
             )}
           </Card>
         </div>

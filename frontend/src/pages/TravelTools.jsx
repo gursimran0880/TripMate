@@ -59,7 +59,7 @@ export default function TravelTools() {
             <div className="min-w-0 flex-1"><PlaceSearch aria-label="Destination for AI tips" required minLength={2} destinationsOnly value={input} onChange={setInput} placeholder="Get AI tips for... e.g. Istanbul" /></div>
             <button className="btn-primary shrink-0">Get tips</button>
           </form>
-          <TravelTips destination={tipsFor} />
+          <TravelTips destination={tipsFor} auto />
         </div>
       </div>
     </>

@@ -22,7 +22,7 @@ export const schemas = {
 
   chat: z.object({
     message: z.string().trim().min(1, 'Message cannot be empty').max(2000),
-    conversationId: z.uuid().optional(),
+    conversationId: z.uuid().nullish(), // null or missing starts a new conversation
   }),
 
   itineraryInput: z.object({

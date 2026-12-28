@@ -40,6 +40,7 @@ export default function PhotoAlbum({ photos, setPhotos, groups, trips }) {
       setPhotos((list) => list.filter((p) => !ids.includes(p.id)));
       setSelected(null);
       setOpenId(null);
+      toast.success(ids.length === 1 ? 'Photo deleted' : `${ids.length} photos deleted`);
     } catch (err) {
       toast.error(err.message);
     }

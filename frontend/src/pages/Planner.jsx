@@ -11,7 +11,9 @@ import PageHeader from '../components/PageHeader';
 import PlaceSearch from '../components/PlaceSearch';
 import { CURRENCIES, TRAVEL_STYLES } from '../data/sample';
 import { today, tripLength } from '../lib/dates';
+import { completePlace } from '../lib/placeText';
 import { itineraryService } from '../services/itineraryService';
+import { mapService } from '../services/mapService';
 import { tripService } from '../services/tripService';
 import { weatherService } from '../services/weatherService';
 import { useAuthStore, useHomeCurrency } from '../store/authStore';
@@ -24,8 +26,20 @@ function weatherOrNothing({ destination, startDate, days }) {
   return Promise.race([weatherService.forTrip(destination, startDate, Number(days)), tooSlow]).catch(() => undefined);
 }
 
-export default function Planner() {
+// The full name of a typed place, or null if it is unclear. Names picked from the list have a comma and are complete.
+async function fullPlace(text) {
+  if (text.includes(',')) return text;
+  const suggestions = await mapService.search(text, { destinationsOnly: true }).catch(() => []);
+  return completePlace(text, suggestions);
+}
+
+// Opening the planner for another trip or place, or from the menu, starts with a fresh form
+export default function PlannerPage() {
   const [params] = useSearchParams();
+  return <Planner key={params.toString()} params={params} />;
+}
+
+function Planner({ params }) {
   const navigate = useNavigate();
   const tripId = params.get('trip'); // set when planning for a trip that already exists
   const homeCurrency = useHomeCurrency();
@@ -61,11 +75,18 @@ export default function Planner() {
   const generate = async (e) => {
     e.preventDefault();
     setStatus('generating');
-    setPlan(null);
-    setSaved(null);
-    setPlanned(form);
     try {
-      const { plan: result, demo } = await itineraryService.generate({ ...form, weather: await weatherOrNothing(form) });
+      const [origin, destination] = await Promise.all([fullPlace(form.origin), fullPlace(form.destination)]);
+      if (!origin || !destination) {
+        toast.error(`"${origin ? form.destination : form.origin}" looks unfinished. Pick the place from the list.`);
+        return;
+      }
+      const input = { ...form, origin, destination };
+      setForm((f) => ({ ...f, origin, destination }));
+      setPlan(null);
+      setSaved(null);
+      setPlanned(input);
+      const { plan: result, demo } = await itineraryService.generate({ ...input, weather: await weatherOrNothing(input) });
       setPlan(result);
       toast.success(demo ? 'Showing a demo plan (no Gemini key on the server)' : 'Your itinerary is ready ✨');
     } catch (err) {

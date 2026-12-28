@@ -59,6 +59,7 @@ Rules:
   sightseeing come after that. Example: a 12-hour overnight bus leaves on day 1 in the evening and arrives on day 2 in the
   morning, so day 1 has only the journey and check-in is on day 2. The way back works the same.
 - Count hotel nights only between arrival and leaving.
+- In "days" and "returnTrip", write "your hotel" and never a hotel's name: the traveller chooses one from "hotels".
 - Events and markets must fall on a weekday when they are really held.
 - Plan each sight for a time and weekday when it is open. Monuments, forts, museums and temples often close around 5 pm, so put them
   in the morning or afternoon, and use evenings for viewpoints, markets, food and shows.

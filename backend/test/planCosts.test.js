@@ -35,3 +35,13 @@ test('a group gets enough rooms, and missing parts do not break the sum', () => 
   assert.equal(costPlan(plan, { ...input, travelers: 4 }).stay.rooms, 2);
   assert.equal(costPlan({ days: [{ day: 1 }], travel: null, hotels: [] }, input).totalEstimatedCost, 0);
 });
+
+test('check-in is at the hotel that is counted', () => {
+  const checkIn = { kind: 'hotel', title: 'Check in at Small (Old Town)', place: 'Small, Old Town' };
+  const hotels = [{ name: 'Mid', area: 'Station Road', pricePerNight: 2000 }, { name: 'Small (Old Town)', pricePerNight: 1000 }];
+  const sight = { kind: 'sight', title: 'Small (Old Town) museum' };
+  const result = costPlan({ ...plan, hotels, days: [{ day: 1, activities: [checkIn, sight] }] }, input);
+  assert.deepEqual(result.days[0].activities.map((a) => a.title), ['Check in at Mid', sight.title]);
+  assert.equal(result.days[0].activities[0].place, 'Mid, Station Road');
+  assert.deepEqual(costPlan(result, input), result);
+});

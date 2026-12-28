@@ -1,6 +1,6 @@
 import { createCache } from '../utils/cache.js';
 import { distanceKm } from '../utils/geo.js';
-import { geocode, searchPoi } from './mapboxService.js';
+import { geocode, searchPois } from './mapboxService.js';
 
 const HOUR = 60 * 60 * 1000;
 const MAX_KM = 150; // a match further away than this is almost certainly a different place with the same name
@@ -28,6 +28,17 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
+// Where a stop is, or null. Famous names exist in several cities (Jantar Mantar is in Delhi and in Jaipur), so
+// matches in other places are passed over. If the full text finds nothing, the bare name is tried as well.
+export async function findStop(place, destination, center, search = searchPois) {
+  const near = (p) => distanceKm(p, center) <= MAX_KM;
+  const match = (await search(`${place}, ${destination}`.slice(0, 200), center)).find(near);
+  if (match) return match;
+  const name = place.split(',')[0].trim();
+  if (name.length < 3) return null;
+  return (await search(name.slice(0, 200), center)).find((p) => near(p) && p.name.toLowerCase().includes(name.toLowerCase())) || null;
+}
+
 // Turn the AI plan's place names into numbered map stops, grouped by day.
 export async function itineraryStops(plan, center, destination) {
   const flat = (Array.isArray(plan?.days) ? plan.days : []).flatMap((day) =>
@@ -37,11 +48,10 @@ export async function itineraryStops(plan, center, destination) {
     if (!stop.place) return { ...stop, lat: null, lng: null };
     let found = null;
     try {
-      found = await cachedStop(`${stop.place}|${destination}`.toLowerCase(), () => searchPoi(`${stop.place}, ${destination}`.slice(0, 200), center));
+      found = await cachedStop(`${stop.place}|${destination}`.toLowerCase(), () => findStop(stop.place, destination, center));
     } catch (err) {
       console.warn(`Could not locate "${stop.place}":`, err.message); // one missing stop shouldn't hide the rest
     }
-    const ok = found && distanceKm(found, center) <= MAX_KM;
-    return { ...stop, lat: ok ? found.lat : null, lng: ok ? found.lng : null };
+    return { ...stop, lat: found?.lat ?? null, lng: found?.lng ?? null };
   });
 }
