@@ -25,7 +25,8 @@ export function usePageTitle() {
   const navigationType = useNavigationType();
 
   useEffect(() => {
-    const title = TITLES[pathname.split('/')[1]];
+    const page = pathname.split('/')[1];
+    const title = page ? TITLES[page] || 'Page not found' : null;
     document.title = title ? `${title} · TripMate` : 'TripMate';
     if (navigationType !== 'POP') window.scrollTo(0, 0); // Back keeps the old position
   }, [pathname, navigationType]);

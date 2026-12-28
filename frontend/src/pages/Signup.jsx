@@ -49,10 +49,12 @@ export default function Signup() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const fullName = form.fullName.trim();
+    if (!fullName) return toast.error('Enter your name');
     if (form.password.length < 6) return toast.error('Password must be at least 6 characters');
     setLoading(true);
     try {
-      const { session } = await signUp(form);
+      const { session } = await signUp({ ...form, fullName });
       if (session) {
         toast.success('Account created! 🎉');
         navigate('/dashboard');
@@ -89,7 +91,7 @@ export default function Signup() {
       </form>
       <GoogleButton />
       <p className="mt-6 text-center text-sm text-muted">
-        Already have an account? <Link to="/login" className="font-medium text-leaf-700 hover:underline">Log in</Link>
+        Already have an account? <Link to="/login" className="inline-block py-2 font-medium text-leaf-700 hover:underline">Log in</Link>
       </p>
     </AuthLayout>
   );
