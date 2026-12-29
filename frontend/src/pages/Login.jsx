@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { Mail } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -41,7 +41,7 @@ export default function Login() {
         </div>
         <div>
           <PasswordInput id="password" label="Password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <p className="mt-2 text-right text-sm"><Link to="/forgot-password" className="inline-block py-2 font-medium text-leaf-700 hover:underline">Forgot password?</Link></p>
+          <p className="mt-2 text-right text-sm"><Link to="/forgot-password" className="inline-block py-2 font-medium text-ocean-700 hover:underline">Forgot password?</Link></p>
         </div>
         <button disabled={loading} className="btn-primary w-full">{loading ? 'Logging in...' : 'Log in'}</button>
       </form>
@@ -49,7 +49,7 @@ export default function Login() {
       <GoogleButton />
 
       <p className="mt-6 text-center text-sm text-muted">
-        New to TripMate? <Link to="/signup" className="inline-block py-2 font-medium text-leaf-700 hover:underline">Create an account</Link>
+        New to TripMate? <Link to="/signup" className="inline-block py-2 font-medium text-ocean-700 hover:underline">Create an account</Link>
       </p>
     </AuthLayout>
   );

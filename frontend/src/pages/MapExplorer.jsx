@@ -1,4 +1,4 @@
-import { BedDouble, Bike, Bookmark, Car, ChevronLeft, ChevronRight, Footprints, Fuel, Landmark, LocateFixed, Navigation, UtensilsCrossed } from 'lucide-react';
+import { BedDouble, Bike, Bookmark, Car, ChevronLeft, ChevronRight, Footprints, Fuel, Landmark, LocateFixed, Navigation, Utensils } from '../icons';
 import { useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Card from '../components/Card';
@@ -16,7 +16,7 @@ import { placeService } from '../services/tripService';
 
 const CATEGORIES = [
   { key: 'attractions', label: 'Attractions', icon: Landmark },
-  { key: 'restaurants', label: 'Restaurants', icon: UtensilsCrossed },
+  { key: 'restaurants', label: 'Restaurants', icon: Utensils },
   { key: 'hotels', label: 'Hotels', icon: BedDouble },
   { key: 'fuel', label: 'Petrol pumps', icon: Fuel },
 ];
@@ -167,7 +167,7 @@ export default function MapExplorer() {
                   key={key}
                   onClick={() => showCategory(key)}
                   aria-pressed={category === key}
-                  className={`chip transition ${category === key ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}
+                  className={`chip transition ${category === key ? 'border-ocean-600 bg-ocean-50 text-ocean-800' : ''}`}
                 >
                   <Icon className="h-3.5 w-3.5" /> {label}
                 </button>
@@ -181,7 +181,7 @@ export default function MapExplorer() {
 
             <div className="mt-4 space-y-4 border-t border-line pt-4">
               {error && !loading ? (
-                <p className="text-sm text-body">{error.message} <button onClick={() => reload()} className="text-leaf-700 underline">Try again</button></p>
+                <p className="text-sm text-body">{error.message} <button onClick={() => reload()} className="text-ocean-700 underline">Try again</button></p>
               ) : !current ? (
                 <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-14" />)}</div>
               ) : current.length === 0 ? (
@@ -220,7 +220,7 @@ export default function MapExplorer() {
             {(from || to) && <p className="mt-3 text-sm text-body">From <span className="font-medium text-ink">{from?.name || '...'}</span> to <span className="font-medium text-ink">{to?.name || '...'}</span></p>}
             <div className="mt-3 grid grid-cols-3 gap-2">
               {PROFILES.map((p) => (
-                <button key={p.key} onClick={() => setProfile(p.key)} className={`chip justify-center py-1.5 ${profile === p.key ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
+                <button key={p.key} onClick={() => setProfile(p.key)} className={`chip justify-center py-1.5 ${profile === p.key ? 'border-ocean-600 bg-ocean-50 text-ocean-800' : ''}`}>
                   <p.icon className="h-3.5 w-3.5" /> {p.label}
                 </button>
               ))}
@@ -252,7 +252,7 @@ export default function MapExplorer() {
               <ol className="mt-4 max-h-56 space-y-1 overflow-y-auto text-sm">
                 {route.steps.map((s, i) => (
                   <li key={i}>
-                    <button onClick={() => setStep(i)} className={`w-full rounded-lg px-2 py-1.5 text-left ${i === step ? 'bg-leaf-100 text-leaf-800' : 'text-muted hover:bg-mist'}`}>
+                    <button onClick={() => setStep(i)} className={`w-full rounded-lg px-2 py-1.5 text-left ${i === step ? 'bg-ocean-100 text-ocean-800' : 'text-muted hover:bg-mist'}`}>
                       {i + 1}. {s.instruction}
                     </button>
                   </li>
@@ -264,7 +264,7 @@ export default function MapExplorer() {
 
         <div className="relative order-first xl:order-none">
           {pickMode && (
-            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-leaf-700 px-4 py-1.5 text-sm text-white shadow-lg">
+            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-ocean-700 px-4 py-1.5 text-sm text-white shadow-lg">
               Click the map to set the {pickMode === 'from' ? 'start' : 'destination'}
             </div>
           )}

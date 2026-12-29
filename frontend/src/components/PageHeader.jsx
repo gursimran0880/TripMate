@@ -3,9 +3,9 @@ export default function PageHeader({ title, subtitle, icon: Icon, actions }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight text-ink">
+        <h1 className="flex items-center gap-3 font-display text-3xl font-semibold tracking-tight text-ink">
           {Icon && (
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-leaf-100 text-leaf-700">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ocean-100 text-ocean-700">
               <Icon className="h-5 w-5" />
             </span>
           )}

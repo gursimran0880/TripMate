@@ -5,7 +5,7 @@ export default function Loader({ full = false, label = 'Loading...' }) {
   const spinner = (
     <div className="flex flex-col items-center gap-3 text-muted" role="status">
       <motion.div
-        className="h-10 w-10 rounded-full border-2 border-leaf-100 border-t-leaf-600"
+        className="h-10 w-10 rounded-full border-2 border-ocean-100 border-t-ocean-600"
         animate={{ rotate: 360 }}
         transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
       />

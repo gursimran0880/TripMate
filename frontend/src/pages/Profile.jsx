@@ -1,4 +1,4 @@
-import { KeyRound, LogOut, User } from 'lucide-react';
+import { Key, LogOut, User } from '../icons';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
@@ -59,7 +59,7 @@ export default function Profile() {
           <p className="mt-4 font-semibold text-ink">{form.full_name || 'Traveller'}</p>
           <p className="text-sm text-muted">{user?.email}</p>
           <p className="mt-1 text-xs text-muted">Signed in with {user?.app_metadata?.provider || 'email'}</p>
-          {hasPassword && <Link to="/reset-password" className="btn-ghost mt-6 w-full"><KeyRound className="h-4 w-4" /> Change password</Link>}
+          {hasPassword && <Link to="/reset-password" className="btn-ghost mt-6 w-full"><Key className="h-4 w-4" /> Change password</Link>}
           <button
             onClick={async () => {
               await signOut();
@@ -88,8 +88,8 @@ export default function Profile() {
               <div className="flex flex-wrap gap-2">
                 {TRAVEL_STYLES.map((s) => (
                   <button type="button" key={s.value} onClick={() => setForm({ ...form, travel_style: s.value })}
-                    className={`chip px-3 py-1.5 ${form.travel_style === s.value ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
-                    {s.emoji} {s.value}
+                    className={`chip px-3 py-1.5 ${form.travel_style === s.value ? 'border-ocean-600 bg-ocean-50 text-ocean-800' : ''}`}>
+                    <s.icon className="h-4 w-4" /> {s.value}
                   </button>
                 ))}
               </div>

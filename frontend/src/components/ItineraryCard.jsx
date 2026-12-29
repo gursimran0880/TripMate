@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Backpack, Bus, CalendarDays, Navigation, ShieldCheck, Trash2, Utensils, Wallet } from 'lucide-react';
+import { Backpack, Bus, CalendarDays, Navigation, ShieldCheck, Trash, Utensils, Wallet } from '../icons';
 import { Link } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
 import { addDays } from '../lib/dates';
@@ -15,7 +15,7 @@ export default function ItineraryCard({ itinerary, onDelete, index = 0 }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="card group flex flex-col rounded-2xl p-5 transition hover:border-leaf-300"
+      className="card group flex flex-col rounded-2xl p-5 transition hover:border-ocean-300"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="chip">{itinerary.travel_style}</span>
@@ -25,11 +25,11 @@ export default function ItineraryCard({ itinerary, onDelete, index = 0 }) {
             className="rounded-lg p-1.5 text-muted hover:bg-red-500/10 hover:text-red-700"
             aria-label="Delete itinerary"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash className="h-4 w-4" />
           </button>
         )}
       </div>
-      <Link to={`/itineraries/${itinerary.id}`} className="mt-3 font-semibold text-ink hover:text-leaf-700">
+      <Link to={`/itineraries/${itinerary.id}`} className="mt-3 font-semibold text-ink hover:text-ocean-700">
         {itinerary.title}
       </Link>
       <p className="mt-1 text-sm text-muted">{itinerary.destination}</p>
@@ -55,11 +55,11 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
 
   return (
     <div className="space-y-5">
-      <div className="card rounded-2xl border-leaf-200 bg-leaf-50 p-5">
-        <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">{plan.title}</h2>
+      <div className="card rounded-2xl border-ocean-200 bg-ocean-50 p-5">
+        <h2 className="font-display text-xl font-semibold text-ink sm:text-2xl">{plan.title}</h2>
         <p className="mt-2 text-sm text-body">{plan.summary}</p>
         <p className="mt-3 text-sm">
-          Estimated total: <span className="font-semibold text-leaf-700">{formatMoney(plan.totalEstimatedCost, currency)}</span>
+          Estimated total: <span className="font-semibold text-ocean-700">{formatMoney(plan.totalEstimatedCost, currency)}</span>
         </p>
         {plan.travel && <p className="mt-1 text-xs text-muted">Includes the journey both ways{plan.hotels?.length ? ' and the hotel' : ', but no hotel, as none was suggested'}. The amounts beside each day are for that day's activities, food and local transport.</p>}
         {plan.totalEstimatedCost > plan.budget && (
@@ -87,7 +87,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-ink">
-              <span className="font-display text-leaf-700">Day {day.day}</span> · {day.theme}
+              <span className="font-display text-ocean-700">Day {day.day}</span> · {day.theme}
               {startDate && <span className="block text-sm font-normal text-muted">{formatDate(addDays(startDate, i), { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
             </h3>
             <span className="chip">{formatMoney(day.dailyCost, currency)}</span>
@@ -96,15 +96,15 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
           <DayWeatherLine day={weather.data?.[i]} />
 
           {/* Timeline of activities */}
-          <ol className="mt-4 space-y-3 border-l border-leaf-200 pl-4">
+          <ol className="mt-4 space-y-3 border-l border-ocean-200 pl-4">
             {day.activities?.map((a, j) => (
               <li key={j} className="relative">
-                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-leaf-600 ring-4 ring-white" />
-                <p className="text-xs font-semibold text-leaf-700">{a.time}</p>
+                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-ocean-600 ring-4 ring-white" />
+                <p className="text-xs font-semibold text-ocean-700">{a.time}</p>
                 <p className="font-medium text-ink">
                   {a.title} <span className="font-normal text-muted">@ {a.place}</span>
                 </p>
-                {a.getThere && <p className="flex items-center gap-1.5 text-sm text-body"><Navigation className="h-3.5 w-3.5 shrink-0 text-leaf-600" /> {a.getThere}</p>}
+                {a.getThere && <p className="flex items-center gap-1.5 text-sm text-body"><Navigation className="h-3.5 w-3.5 shrink-0 text-ocean-600" /> {a.getThere}</p>}
                 <p className="text-sm text-muted">{a.description}</p>
                 {a.estimatedCost > 0 && <p className="text-xs text-muted">~{formatMoney(a.estimatedCost, currency)}</p>}
               </li>
@@ -114,7 +114,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {day.food?.length > 0 && (
               <div className="rounded-xl bg-mist p-3 text-sm">
-                <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Utensils className="h-4 w-4 text-leaf-600" /> Food</p>
+                <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Utensils className="h-4 w-4 text-ocean-600" /> Food</p>
                 {day.food?.map((f, k) => (
                   <p key={k} className="text-muted">
                     <span className="text-body">{f.meal}:</span> {f.suggestion}
@@ -123,7 +123,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
               </div>
             )}
             <div className="rounded-xl bg-mist p-3 text-sm">
-              <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Bus className="h-4 w-4 text-leaf-600" /> Transport</p>
+              <p className="mb-1 flex items-center gap-1.5 font-medium text-ink"><Bus className="h-4 w-4 text-ocean-600" /> Transport</p>
               <p className="text-muted">{day.transport}</p>
             </div>
           </div>
@@ -134,7 +134,7 @@ export function ItineraryDetail({ plan, destination, startDate = plan.startDate,
       <div className="grid gap-4 md:grid-cols-3">
         {plan.budgetBreakdown && (
           <div className="card rounded-2xl p-5">
-            <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Wallet className="h-4 w-4 text-leaf-600" /> Budget breakdown</p>
+            <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Wallet className="h-4 w-4 text-ocean-600" /> Budget breakdown</p>
             {Object.entries(plan.budgetBreakdown).map(([k, v]) => (
               <div key={k} className="flex justify-between py-1 text-sm">
                 <span className="capitalize text-muted">{k}</span>
@@ -164,7 +164,7 @@ function TipList({ icon: Icon, title, items }) {
   if (!items?.length) return null;
   return (
     <div className="card rounded-2xl p-5">
-      <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Icon className="h-4 w-4 text-leaf-600" /> {title}</p>
+      <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Icon className="h-4 w-4 text-ocean-600" /> {title}</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
         {items.map((t, i) => <li key={i}>{t}</li>)}
       </ul>

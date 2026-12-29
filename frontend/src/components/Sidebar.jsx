@@ -1,7 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  BedDouble, Bookmark, Camera, CloudSun, LayoutDashboard, Map, MessageSquareText, Sparkles, Wallet, X,
-} from 'lucide-react';
+import { AiPlan, BedDouble, Bookmark, Camera, CloudSun, LayoutDashboard, Map, MessageSquareText, Wallet, X } from '../icons';
 import { NavLink } from 'react-router-dom';
 import { useUiStore } from '../store/uiStore';
 import Logo from './Logo';
@@ -10,7 +8,7 @@ import UserMenu from './UserMenu';
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/trips', label: 'Saved Trips', icon: Bookmark },
-  { to: '/planner', label: 'AI Planner', icon: Sparkles },
+  { to: '/planner', label: 'AI Planner', icon: AiPlan },
   { to: '/photos', label: 'Photo Diary', icon: Camera },
   { to: '/map', label: 'Map Explorer', icon: Map },
   { to: '/hotels', label: 'Hotels', icon: BedDouble },
@@ -29,7 +27,7 @@ function NavLinks({ onNavigate }) {
           onClick={onNavigate}
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-              isActive ? 'bg-leaf-100 text-leaf-800' : 'text-body hover:bg-mist hover:text-ink'
+              isActive ? 'bg-ocean-100 text-ocean-800' : 'text-body hover:bg-mist hover:text-ink'
             }`
           }
         >
@@ -58,7 +56,7 @@ export default function Sidebar() {
         {sidebarOpen && (
           <motion.div
             key="backdrop"
-            className="fixed inset-0 z-40 bg-leaf-900/50 lg:hidden"
+            className="fixed inset-0 z-40 bg-ocean-900/50 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

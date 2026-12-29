@@ -1,4 +1,4 @@
-import { CloudSun, LocateFixed } from 'lucide-react';
+import { CloudSun, LocateFixed } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import ErrorState from '../components/ErrorState';

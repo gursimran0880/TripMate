@@ -1,4 +1,4 @@
-import { Plus, Receipt, Trash2 } from 'lucide-react';
+import { Plus, Receipt, Trash } from '../icons';
 import { useState } from 'react';
 import { EXPENSE_CATEGORIES } from '../data/sample';
 import { formatMoney, uid } from '../lib/format';
@@ -26,7 +26,7 @@ export default function ExpenseCalculator({ expenses, onChange, budget, currency
 
   return (
     <Card>
-      <h3 className="mb-4 flex items-center gap-2 font-semibold text-ink"><Receipt className="h-4 w-4 text-leaf-600" /> Expense calculator</h3>
+      <h3 className="mb-4 flex items-center gap-2 font-semibold text-ink"><Receipt className="h-4 w-4 text-ocean-600" /> Expense calculator</h3>
 
       <form onSubmit={add} className="grid grid-cols-[1fr_90px] gap-2 sm:grid-cols-[1fr_100px_120px_auto]">
         <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="e.g. Dinner" className="input" />
@@ -40,11 +40,11 @@ export default function ExpenseCalculator({ expenses, onChange, budget, currency
       <div className="mt-4 grid grid-cols-2 gap-3 text-center">
         <div className="rounded-xl bg-mist p-3">
           <p className="text-xs text-muted">Spent</p>
-          <p className="font-display text-xl font-bold text-ink">{formatMoney(total, currency)}</p>
+          <p className="font-display text-xl font-semibold text-ink">{formatMoney(total, currency)}</p>
         </div>
         <div className="rounded-xl bg-mist p-3">
           <p className="text-xs text-muted">Remaining</p>
-          <p className={`font-display text-xl font-bold ${budget && total > budget ? 'text-red-700' : 'text-leaf-700'}`}>
+          <p className={`font-display text-xl font-semibold ${budget && total > budget ? 'text-red-700' : 'text-ocean-700'}`}>
             {budget ? formatMoney(budget - total, currency) : '—'}
           </p>
         </div>
@@ -59,7 +59,7 @@ export default function ExpenseCalculator({ expenses, onChange, budget, currency
                 <span>{formatMoney(c.amount, currency)}</span>
               </div>
               <div className="mt-1 h-1.5 rounded-full bg-mist">
-                <div className="h-full rounded-full bg-leaf-500" style={{ width: `${(c.amount / total) * 100}%` }} />
+                <div className="h-full rounded-full bg-ocean-500" style={{ width: `${(c.amount / total) * 100}%` }} />
               </div>
             </div>
           ))}
@@ -73,7 +73,7 @@ export default function ExpenseCalculator({ expenses, onChange, budget, currency
             <span className="flex items-center gap-2">
               {formatMoney(e.amount, currency)}
               <button onClick={() => onChange(expenses.filter((x) => x.id !== e.id))} className="text-muted hover:text-red-700" aria-label="Remove expense">
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash className="h-3.5 w-3.5" />
               </button>
             </span>
           </li>

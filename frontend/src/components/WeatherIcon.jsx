@@ -1,4 +1,4 @@
-import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, HelpCircle, Moon, Snowflake, Sun } from 'lucide-react';
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, HelpCircle, Moon, Snowflake, Sun } from '../icons';
 
 const ICONS = { Clear: Sun, Clouds: Cloud, Drizzle: CloudDrizzle, Rain: CloudRain, Snow: Snowflake, Thunderstorm: CloudLightning, Unknown: HelpCircle };
 

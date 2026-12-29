@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { AiPlan } from '../icons';
 import { Link } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
 import { extrasService } from '../services/extrasService';
@@ -14,7 +14,7 @@ export default function Recommendations() {
     <Card>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="flex items-center gap-2 font-semibold text-ink">
-          <Sparkles className="h-4 w-4 text-leaf-700" /> Recommended for you
+          <AiPlan className="h-4 w-4 text-ocean-700" /> Recommended for you
         </h3>
         <button onClick={() => run()} disabled={loading} className="btn-ghost px-3 py-1.5 text-xs">
           {data ? 'Refresh' : 'Get ideas'}
@@ -38,8 +38,8 @@ export function RecommendationList({ items, currency, onSave }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium text-ink">{r.destination}, <span className="text-muted">{r.country}</span></p>
             <div className="flex gap-4 text-sm">
-              {onSave && <button onClick={() => onSave(r)} className="py-1 text-leaf-700 hover:underline">Bookmark</button>}
-              <Link to={`/planner?destination=${encodeURIComponent(`${r.destination}, ${r.country}`)}`} className="py-1 text-leaf-700 hover:underline">Plan trip</Link>
+              {onSave && <button onClick={() => onSave(r)} className="py-1 text-ocean-700 hover:underline">Bookmark</button>}
+              <Link to={`/planner?destination=${encodeURIComponent(`${r.destination}, ${r.country}`)}`} className="py-1 text-ocean-700 hover:underline">Plan trip</Link>
             </div>
           </div>
           <p className="mt-1 text-sm text-muted">{r.reason}</p>

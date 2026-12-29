@@ -59,6 +59,7 @@ tripmate/
     └── src/
         ├── main.jsx / App.jsx  # router, lazy-loaded pages, toasts
         ├── index.css           # Tailwind v4 theme + card / button utilities
+        ├── icons/              # TripMate's own icon set: paths.js (drawings), index.jsx (components)
         ├── lib/                # supabase client, formatters
         ├── services/           # axios API layer (one file per feature)
         ├── store/              # Zustand: authStore, uiStore
@@ -105,7 +106,7 @@ VITE_OPENWEATHER_KEY=          # not used; weather goes through the backend (see
 VITE_API_URL=http://localhost:5000/api
 ```
 
-**How Tailwind is set up (v4):** there is no `tailwind.config.js`. The `@tailwindcss/vite` plugin is registered in `vite.config.js`, and `src/index.css` starts with `@import 'tailwindcss'`. Colors and fonts are defined in an `@theme { … }` block. Reusable classes like `card`, `btn-primary` and `input` are declared with `@utility`.
+**How Tailwind is set up (v4):** there is no `tailwind.config.js`. The `@tailwindcss/vite` plugin is registered in `vite.config.js`, and `src/index.css` starts with `@import 'tailwindcss'`. Colors and fonts are defined in an `@theme { … }` block. The theme is Ocean Depths: `ocean-100` (#D7F9EE), `ocean-400` (#36D9C6), `ocean-600` (#0D7F7B) and `ocean-900` (#062A4A), with steps in between. Reusable classes like `card`, `btn-primary` and `input` are declared with `@utility`.
 
 **How the frontend works:**
 - `services/api.js` is one axios instance. A request interceptor attaches the Supabase JWT (`Authorization: Bearer …`) to every call, and a response interceptor turns errors into readable messages for toasts.

@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { Menu } from '../icons';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';

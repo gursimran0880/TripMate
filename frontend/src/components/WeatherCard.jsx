@@ -1,4 +1,4 @@
-import { CloudRain, Droplets, Thermometer, Wind } from 'lucide-react';
+import { CloudRain, Droplets, Thermometer, Wind } from '../icons';
 import { formatDate } from '../lib/format';
 import WeatherIcon, { themeFor } from './WeatherIcon';
 
@@ -27,7 +27,7 @@ export default function WeatherCard({ weather, compact = false }) {
           <p className="text-sm font-medium text-body">
             {current.city}, {current.country}
           </p>
-          <p className={`mt-1 font-display font-bold tracking-tight text-ink ${compact ? 'text-4xl' : 'text-6xl'}`}>{current.temp}°C</p>
+          <p className={`mt-1 font-display font-semibold tracking-tight text-ink ${compact ? 'text-4xl' : 'text-6xl'}`}>{current.temp}°C</p>
           <p className="mt-1 text-body first-letter:uppercase">{current.description}</p>
         </div>
         <WeatherIcon condition={current.condition} night={night} className={compact ? 'h-12 w-12' : 'h-20 w-20'} />
@@ -61,7 +61,7 @@ export function DayWeather({ as: Tag = 'div', title, day, rain, note }) {
       {day.max == null ? (
         <p className="text-ink">No data</p>
       ) : (
-        <p className="text-ink"><span className="font-display text-2xl font-bold">{day.max}°</span> <span className="text-muted">{day.min}°</span></p>
+        <p className="text-ink"><span className="font-display text-2xl font-semibold">{day.max}°</span> <span className="text-muted">{day.min}°</span></p>
       )}
       <p className="mt-1 text-sm text-body first-letter:uppercase">{day.description}</p>
       {rain && <p className="mt-2 flex items-center gap-1 text-xs font-medium text-body"><Droplets className="h-3.5 w-3.5 text-sky-700" /> {rain}</p>}

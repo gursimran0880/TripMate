@@ -1,4 +1,4 @@
-import { Navigation, Sparkles } from 'lucide-react';
+import { AiPlan, Navigation } from '../../icons';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAsync } from '../../hooks/useAsync';
@@ -52,7 +52,7 @@ export default function PlanTab({ trip }) {
           {days.length > 0 && (
             <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
               {[null, ...days].map((d) => (
-                <button key={d ?? 'all'} onClick={() => setDay(d)} aria-pressed={d === day} className={`chip shrink-0 px-3 py-2 ${d === day ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
+                <button key={d ?? 'all'} onClick={() => setDay(d)} aria-pressed={d === day} className={`chip shrink-0 px-3 py-2 ${d === day ? 'border-ocean-600 bg-ocean-50 text-ocean-800' : ''}`}>
                   {d == null ? 'All days' : `Day ${d}`}
                 </button>
               ))}
@@ -75,7 +75,7 @@ export default function PlanTab({ trip }) {
         ) : plan ? (
           <ItineraryDetail plan={plan} destination={trip.destination} startDate={trip.start_date} travelers={itinerary.data.travelers} onlyDay={day} />
         ) : (
-          <EmptyState icon={Sparkles} title="No plan for this trip yet" message="Let AI build a day-by-day plan. Its stops then appear on the map." action={<Link to={`/planner?trip=${trip.id}`} className="btn-primary">Plan this trip</Link>} />
+          <EmptyState icon={AiPlan} title="No plan for this trip yet" message="Let AI build a day-by-day plan. Its stops then appear on the map." action={<Link to={`/planner?trip=${trip.id}`} className="btn-primary">Plan this trip</Link>} />
         )}
       </div>
     </div>

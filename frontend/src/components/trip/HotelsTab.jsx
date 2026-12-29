@@ -1,4 +1,4 @@
-import { BedDouble } from 'lucide-react';
+import { BedDouble } from '../../icons';
 import { useAsync } from '../../hooks/useAsync';
 import { tripService } from '../../services/tripService';
 import EmptyState from '../EmptyState';

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Coins } from 'lucide-react';
+import { ArrowLeftRight, Coins } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CURRENCIES } from '../data/sample';
@@ -31,7 +31,7 @@ export default function CurrencyConverter() {
 
   return (
     <Card>
-      <h3 className="mb-4 flex items-center gap-2 font-semibold text-ink"><Coins className="h-4 w-4 text-leaf-600" /> Currency converter</h3>
+      <h3 className="mb-4 flex items-center gap-2 font-semibold text-ink"><Coins className="h-4 w-4 text-ocean-600" /> Currency converter</h3>
       <form onSubmit={convert} className="space-y-3">
         <input type="number" min="0" step="any" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="input" />
         <div className="flex items-center gap-2">
@@ -46,7 +46,7 @@ export default function CurrencyConverter() {
       {result && (
         <p className="mt-4 text-center">
           <span className="text-muted">{result.amount} {result.from} =</span>
-          <span className="block font-display text-2xl font-bold text-leaf-700">
+          <span className="block font-display text-2xl font-semibold text-ocean-700">
             {result.result.toLocaleString()} {result.to}
           </span>
           <span className="text-xs text-muted">1 {result.from} = {result.rate.toFixed(4)} {result.to}</span>

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '../icons';
 import { Link, useParams } from 'react-router-dom';
 import AddToTrips from '../components/AddToTrips';
 import ErrorState from '../components/ErrorState';

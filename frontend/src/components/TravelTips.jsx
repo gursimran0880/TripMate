@@ -1,4 +1,4 @@
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb } from '../icons';
 import { useAsync } from '../hooks/useAsync';
 import { extrasService } from '../services/extrasService';
 import Card from './Card';
@@ -18,7 +18,7 @@ function Tips({ destination, auto }) {
         <ul className="space-y-2">
           {tips.map((t, i) => (
             <li key={i} className="rounded-xl bg-mist p-3 text-sm">
-              <span className="text-xs font-semibold uppercase tracking-wide text-leaf-700">{t.category}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-ocean-700">{t.category}</span>
               <p className="text-body">{t.tip}</p>
             </li>
           ))}

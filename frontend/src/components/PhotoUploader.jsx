@@ -1,4 +1,4 @@
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus } from '../icons';
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { photoService } from '../services/photoService';

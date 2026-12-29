@@ -1,4 +1,4 @@
-import { Mail, User } from 'lucide-react';
+import { Mail, User } from '../icons';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,7 +26,7 @@ export function GoogleButton() {
   return (
     <>
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-leaf-50" /> OR <span className="h-px flex-1 bg-leaf-50" />
+        <span className="h-px flex-1 bg-ocean-50" /> OR <span className="h-px flex-1 bg-ocean-50" />
       </div>
       <button type="button" onClick={handle} className="btn-ghost w-full">
         <svg className="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
@@ -56,7 +56,7 @@ export default function Signup() {
     try {
       const { session } = await signUp({ ...form, fullName });
       if (session) {
-        toast.success('Account created! 🎉');
+        toast.success('Account created');
         navigate('/dashboard');
       } else {
         // Supabase sends a confirmation email when "Confirm email" is enabled
@@ -91,7 +91,7 @@ export default function Signup() {
       </form>
       <GoogleButton />
       <p className="mt-6 text-center text-sm text-muted">
-        Already have an account? <Link to="/login" className="inline-block py-2 font-medium text-leaf-700 hover:underline">Log in</Link>
+        Already have an account? <Link to="/login" className="inline-block py-2 font-medium text-ocean-700 hover:underline">Log in</Link>
       </p>
     </AuthLayout>
   );

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock } from '../icons';
 import { useState } from 'react';
 
 // Password field with a show/hide button. Props go to the <input>.

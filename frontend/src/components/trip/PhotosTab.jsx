@@ -1,4 +1,4 @@
-import { Camera } from 'lucide-react';
+import { Camera } from '../../icons';
 import { useMemo } from 'react';
 import { useAsync } from '../../hooks/useAsync';
 import { formatDate } from '../../lib/format';

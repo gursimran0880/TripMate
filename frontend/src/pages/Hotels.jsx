@@ -1,4 +1,4 @@
-import { BedDouble } from 'lucide-react';
+import { BedDouble } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Card from '../components/Card';

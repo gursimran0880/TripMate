@@ -1,4 +1,4 @@
-import { CloudOff, RefreshCw } from 'lucide-react';
+import { CloudOff, RefreshCw } from '../icons';
 import EmptyState from './EmptyState';
 
 // Shown when a list or page couldn't load, so it doesn't look empty.

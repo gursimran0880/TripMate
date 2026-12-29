@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')).render(
       <Toaster
         position="top-center"
         toastOptions={{
-          style: { background: '#0b3a25', color: '#ffffff' },
+          style: { background: '#062a4a', color: '#ffffff' },
         }}
       />
     </BrowserRouter>

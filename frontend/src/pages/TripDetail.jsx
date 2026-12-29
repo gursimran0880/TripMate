@@ -1,4 +1,4 @@
-import { ArrowLeft, BedDouble, Camera, CloudSun, Compass, ListChecks, Map, Pencil } from 'lucide-react';
+import { ArrowLeft, BedDouble, Camera, CloudSun, Compass, ListChecks, Map, Pencil } from '../icons';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -34,7 +34,7 @@ export default function TripDetail() {
 
   if (loading) return <Loader />;
   if (error && ![400, 404].includes(error.status)) return <ErrorState message={error.message} onRetry={reload} />;
-  if (!trip) return <p className="text-muted">Trip not found. <Link to="/trips" className="text-leaf-700 underline">See all trips</Link></p>;
+  if (!trip) return <p className="text-muted">Trip not found. <Link to="/trips" className="text-ocean-700 underline">See all trips</Link></p>;
   return <Trip key={trip.id} trip={trip} setTrip={setData} />;
 }
 
@@ -71,7 +71,7 @@ function Trip({ trip, setTrip }) {
             role="tab"
             aria-selected={tab === key}
             onClick={() => setParams({ tab: key }, { replace: true })}
-            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${tab === key ? 'bg-leaf-600 text-white' : 'bg-mist text-body hover:bg-leaf-100'}`}
+            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition ${tab === key ? 'bg-ocean-600 text-white' : 'bg-mist text-body hover:bg-ocean-100'}`}
           >
             <Icon className="h-4 w-4" /> {label}
           </button>

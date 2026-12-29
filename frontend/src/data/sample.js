@@ -1,4 +1,5 @@
 // Static sample data used for the landing page and defaults.
+import { Backpack, Compass, Family, Gem, Mountain } from '../icons';
 
 export const POPULAR_DESTINATIONS = [
   { name: 'Kyoto, Japan', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&q=70', tag: 'Culture' },
@@ -8,11 +9,11 @@ export const POPULAR_DESTINATIONS = [
 ];
 
 export const TRAVEL_STYLES = [
-  { value: 'Adventure', emoji: '🧗', hint: 'Hikes, thrills, outdoors' },
-  { value: 'Luxury', emoji: '💎', hint: 'Premium stays & dining' },
-  { value: 'Backpacking', emoji: '🎒', hint: 'Hostels & street food' },
-  { value: 'Family', emoji: '👨‍👩‍👧', hint: 'Kid-friendly & relaxed' },
-  { value: 'Solo', emoji: '🧭', hint: 'Safe, social, flexible' },
+  { value: 'Adventure', icon: Mountain, hint: 'Hikes, thrills, outdoors' },
+  { value: 'Luxury', icon: Gem, hint: 'Premium stays & dining' },
+  { value: 'Backpacking', icon: Backpack, hint: 'Hostels & street food' },
+  { value: 'Family', icon: Family, hint: 'Kid-friendly & relaxed' },
+  { value: 'Solo', icon: Compass, hint: 'Safe, social, flexible' },
 ];
 
 export const DEFAULT_CHECKLIST = [
