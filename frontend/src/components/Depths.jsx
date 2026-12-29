@@ -13,7 +13,7 @@ const SCENES = {
   // Login and signup: light in the middle, text at the bottom
   side: { box: '0 0 680 850', ridge: 'M-60 500 C 120 490, 220 440, 340 360 S 560 190, 760 180', lit: ABOVE, deep: BELOW, glow: 0.85, fade: [0, 0.6] },
   // Trip banners and other wide panels: light at the bottom right
-  panel: { box: '0 0 900 260', ridge: 'M-60 420 C 330 400, 470 330, 600 270 S 800 180, 960 172', lit: BELOW, deep: ABOVE, glow: 0.4, fade: [0.3, 0.8] },
+  panel: { box: '0 0 900 260', ridge: 'M-60 440 C 330 420, 470 345, 600 292 S 800 212, 960 205', lit: BELOW, deep: ABOVE, glow: 0.4, fade: [0.3, 0.8] },
 };
 const ALL = { x: -900, y: -900, width: 3000, height: 3000 }; // large enough for any screen shape
 
