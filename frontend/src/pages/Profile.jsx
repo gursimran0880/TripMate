@@ -32,6 +32,7 @@ export default function Profile() {
 
   const save = async (e) => {
     e.preventDefault();
+    if (!form.full_name.trim()) return toast.error('Enter your name');
     setSaving(true);
     try {
       // Don't send an empty travel_style (the API only accepts the 5 known styles)

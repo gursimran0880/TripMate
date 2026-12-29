@@ -37,5 +37,7 @@ export async function recommendations(req, res) {
   ]);
   const favorites = (unwrap(places) || []).map((p) => p.name);
   const { travel_style: style, home_currency: currency = 'INR' } = withHomeCurrency(unwrap(profile)) || {};
-  res.json({ ...(await generateJson(recommendationsPrompt({ favorites, style, currency, budget: req.query.budget }))), currency });
+  const answer = await generateJson(recommendationsPrompt({ favorites, style, currency, budget: req.query.budget }));
+  if (!Array.isArray(answer?.recommendations)) throw new AppError('AI returned an unreadable response, please try again', 502);
+  res.json({ recommendations: answer.recommendations, currency });
 }

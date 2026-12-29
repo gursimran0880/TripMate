@@ -37,6 +37,9 @@ export const useAuthStore = create((set) => ({
       options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/dashboard` },
     });
     if (error) throw error;
+    // With "Confirm email" on, Supabase gives no error for an address that already has an account,
+    // only a user without identities, and it sends no email.
+    if (data.user?.identities?.length === 0) throw new Error('This email already has an account. Log in or reset your password.');
     return data;
   },
 

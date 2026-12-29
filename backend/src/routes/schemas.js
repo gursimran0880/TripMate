@@ -14,7 +14,7 @@ export const schemas = {
   idParam: z.object({ id: z.uuid() }),
 
   profile: z.object({
-    full_name: z.string().max(100).optional(),
+    full_name: z.string().trim().min(1, 'Enter your name').max(100).optional(),
     avatar_url: z.url().optional().or(z.literal('')),
     home_currency: currency.optional(),
     travel_style: z.enum(travelStyles).optional(),
