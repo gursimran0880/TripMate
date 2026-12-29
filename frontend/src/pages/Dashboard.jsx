@@ -1,4 +1,4 @@
-import { BedDouble, Camera, CloudSun, Map, MapPin, MessageSquareText, Plane, Sparkles } from 'lucide-react';
+import { AiPlan, BedDouble, Camera, CloudSun, Map, MapPin, MessageSquareText, Plane } from '../icons';
 import { Link } from 'react-router-dom';
 import EmptyState from '../components/EmptyState';
 import Card from '../components/Card';
@@ -35,15 +35,15 @@ function NextTrip({ trip }) {
     <TripBanner trip={trip} as="h2" eyebrow={tripPhase(trip) === 'ongoing' ? 'Happening now' : 'Your next trip'}>
       {checklist.length > 0 && (
         <Link to={`/trips/${trip.id}?tab=budget`} className="mt-6 block max-w-sm text-sm">
-          <span className="flex justify-between text-leaf-100"><span>Checklist</span> <span>{packed} of {checklist.length} done</span></span>
+          <span className="flex justify-between text-ocean-100"><span>Checklist</span> <span>{packed} of {checklist.length} done</span></span>
           <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white/20">
-            <span className="block h-full rounded-full bg-leaf-300" style={{ width: `${(packed / checklist.length) * 100}%` }} />
+            <span className="block h-full rounded-full bg-ocean-300" style={{ width: `${(packed / checklist.length) * 100}%` }} />
           </span>
         </Link>
       )}
       <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {TRIP_LINKS.map(({ tab, label, icon: Icon }) => (
-          <Link key={tab} to={`/trips/${trip.id}?tab=${tab}`} className="btn bg-white text-leaf-800 hover:bg-leaf-100 focus-visible:outline-white">
+          <Link key={tab} to={`/trips/${trip.id}?tab=${tab}`} className="btn bg-white text-ocean-800 hover:bg-ocean-100 focus-visible:outline-white">
             <Icon className="h-4 w-4" /> {label}
           </Link>
         ))}
@@ -55,7 +55,7 @@ function NextTrip({ trip }) {
 function Stat({ label, value, to }) {
   return (
     <Link to={to} className="rounded-xl px-2 py-2 hover:bg-mist sm:px-4">
-      <p className="font-display text-2xl font-bold text-ink">{value ?? '–'}</p>
+      <p className="font-display text-2xl font-semibold text-ink">{value ?? '–'}</p>
       <p className="text-xs text-muted sm:text-sm">{label}</p>
     </Link>
   );
@@ -86,7 +86,7 @@ export default function Dashboard() {
     <>
       <PageHeader
         title={`Hello, ${displayName(user, profile).split(' ')[0]}`}
-        actions={<Link to="/planner" className="btn-primary"><Sparkles className="h-4 w-4" /> New plan</Link>}
+        actions={<Link to="/planner" className="btn-primary"><AiPlan className="h-4 w-4" /> New plan</Link>}
       />
 
       {trips.loading ? (
@@ -111,7 +111,7 @@ export default function Dashboard() {
         <div className="space-y-6 lg:col-span-2">
           {laterTrips.length > 0 && (
             <section>
-              <h2 className="mb-3 font-display text-xl font-bold">Later trips</h2>
+              <h2 className="mb-3 font-display text-xl font-semibold">Later trips</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {laterTrips.map((t) => <TripCard key={t.id} trip={t} />)}
               </div>
@@ -120,8 +120,8 @@ export default function Dashboard() {
 
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold">Saved itineraries</h2>
-              <Link to="/trips?tab=itineraries" className="text-sm text-leaf-700 hover:underline">View all</Link>
+              <h2 className="font-display text-xl font-semibold">Saved itineraries</h2>
+              <Link to="/trips?tab=itineraries" className="text-sm text-ocean-700 hover:underline">View all</Link>
             </div>
             {itineraries.loading ? (
               <div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-36" /><Skeleton className="h-36" /></div>
@@ -132,7 +132,7 @@ export default function Dashboard() {
                 {itineraries.data.slice(0, 4).map((it, i) => <ItineraryCard key={it.id} itinerary={it} index={i} />)}
               </div>
             ) : (
-              <EmptyState icon={Sparkles} title="No itineraries yet" message="Let AI plan your first trip in seconds." action={<Link to="/planner" className="btn-primary">Plan a trip</Link>} />
+              <EmptyState icon={AiPlan} title="No itineraries yet" message="Let AI plan your first trip in seconds." action={<Link to="/planner" className="btn-primary">Plan a trip</Link>} />
             )}
           </section>
 
@@ -142,7 +142,7 @@ export default function Dashboard() {
         {/* -------- Right column (1/3) -------- */}
         <div className="space-y-6">
           <section>
-            <h2 className="mb-3 font-display text-xl font-bold">Weather · {weatherCity}</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">Weather · {weatherCity}</h2>
             {weather.data ? (
               <Link to="/weather"><WeatherCard weather={weather.data} compact /></Link>
             ) : weather.loading || !weather.error ? (
@@ -154,8 +154,8 @@ export default function Dashboard() {
 
           <Card>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold">Recent chats</h2>
-              <Link to="/chat" className="text-sm text-leaf-700 hover:underline">Open</Link>
+              <h2 className="font-display text-xl font-semibold">Recent chats</h2>
+              <Link to="/chat" className="text-sm text-ocean-700 hover:underline">Open</Link>
             </div>
             {chats.data?.length ? (
               <ul className="space-y-1">
@@ -174,11 +174,11 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <h2 className="mb-3 font-display text-xl font-bold">Favorite destinations</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">Favorite destinations</h2>
             {favorites?.length ? (
               <div className="flex flex-wrap gap-2">
                 {favorites.map((p) => (
-                  <Link key={p.id} to={`/planner?destination=${encodeURIComponent(p.name)}`} className="chip hover:border-leaf-300 hover:text-ink">
+                  <Link key={p.id} to={`/planner?destination=${encodeURIComponent(p.name)}`} className="chip hover:border-ocean-300 hover:text-ink">
                     <MapPin className="h-3 w-3" /> {p.name}
                   </Link>
                 ))}

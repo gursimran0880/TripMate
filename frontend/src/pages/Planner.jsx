@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Map, RotateCcw, Save, Sparkles, Wand2 } from 'lucide-react';
+import { AiPlan, Check, Map, RotateCcw, Save, Wand } from '../icons';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -88,7 +88,7 @@ function Planner({ params }) {
       setPlanned(input);
       const { plan: result, demo } = await itineraryService.generate({ ...input, weather: await weatherOrNothing(input) });
       setPlan(result);
-      toast.success(demo ? 'Showing a demo plan (no Gemini key on the server)' : 'Your itinerary is ready ✨');
+      toast.success(demo ? 'Showing a demo plan (no Gemini key on the server)' : 'Your itinerary is ready');
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -127,7 +127,7 @@ function Planner({ params }) {
 
   return (
     <>
-      <PageHeader icon={Sparkles} title="AI Itinerary Planner" subtitle="Tell us the basics. You get the route, hotels, weather and a day-by-day plan in one place." />
+      <PageHeader icon={AiPlan} title="AI Itinerary Planner" subtitle="Tell us the basics. You get the route, hotels, weather and a day-by-day plan in one place." />
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* ---------- Form ---------- */}
@@ -177,10 +177,10 @@ function Planner({ params }) {
                     key={s.value}
                     onClick={() => set('travelStyle', s.value)}
                     className={`rounded-xl border p-2.5 text-left text-sm transition ${
-                      form.travelStyle === s.value ? 'picked border-leaf-600 bg-leaf-50 text-leaf-800' : 'border-line bg-mist text-body hover:bg-leaf-50'
+                      form.travelStyle === s.value ? 'picked border-ocean-600 bg-ocean-50 text-ocean-800' : 'border-line bg-mist text-body hover:bg-ocean-50'
                     }`}
                   >
-                    <span className="mr-1">{s.emoji}</span> {s.value}
+                    <span className="flex items-center gap-1.5 font-medium"><s.icon className="h-4.5 w-4.5 shrink-0 text-ocean-600" /> {s.value}</span>
                     <span className="block text-xs text-muted">{s.hint}</span>
                   </button>
                 ))}
@@ -193,7 +193,7 @@ function Planner({ params }) {
             </div>
 
             <button disabled={status === 'generating'} className="btn-primary w-full py-3">
-              <Wand2 className="h-4 w-4" /> {status === 'generating' ? 'Planning your trip...' : 'Generate itinerary'}
+              <Wand className="h-4 w-4" /> {status === 'generating' ? 'Planning your trip...' : 'Generate itinerary'}
             </button>
           </form>
         </Card>
@@ -209,7 +209,7 @@ function Planner({ params }) {
             {!plan && status !== 'generating' && (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card grid h-full min-h-80 place-items-center rounded-2xl p-8 text-center">
                 <div>
-                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-leaf-50 text-leaf-600"><Map className="h-7 w-7" /></span>
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ocean-50 text-ocean-600"><Map className="h-7 w-7" /></span>
                   <p className="mt-3 font-semibold text-ink">Your itinerary will appear here</p>
                   <p className="mt-1 text-sm text-muted">Fill in the form and hit generate.</p>
                 </div>
@@ -224,7 +224,7 @@ function Planner({ params }) {
                     </button>
                   ) : (
                     <>
-                      <span className="text-sm text-leaf-700">✓ Saved</span>
+                      <span className="flex items-center gap-1.5 text-sm font-medium text-ocean-700"><Check className="h-4 w-4" /> Saved</span>
                       <AddToTrips itinerary={saved} />
                     </>
                   )}

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Trash, X } from '../icons';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { formatDate } from '../lib/format';
@@ -36,7 +36,7 @@ export default function PhotoViewer({ photo, photos, trips, onSelect, onClose, o
         <div className="flex items-center justify-between p-2">
           <span className="px-2 text-sm text-muted">{photo.taken_at ? formatDate(photo.taken_at) : 'No date on this photo'}</span>
           <div>
-            <button onClick={() => onDelete([photo.id])} className="p-3 text-body hover:text-red-700" aria-label="Delete photo"><Trash2 className="h-5 w-5" /></button>
+            <button onClick={() => onDelete([photo.id])} className="p-3 text-body hover:text-red-700" aria-label="Delete photo"><Trash className="h-5 w-5" /></button>
             <button onClick={() => dialog.current.close()} className="p-3 text-body hover:text-ink" aria-label="Close"><X className="h-5 w-5" /></button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Bookmark, MapPin, Plane, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { AiPlan, Bookmark, MapPin, Plane, Plus, Trash } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -20,7 +20,7 @@ import { useHomeCurrency } from '../store/authStore';
 
 const TABS = [
   { key: 'trips', label: 'Trips', icon: Plane },
-  { key: 'itineraries', label: 'Itineraries', icon: Sparkles },
+  { key: 'itineraries', label: 'Itineraries', icon: AiPlan },
   { key: 'places', label: 'Bookmarks', icon: Bookmark },
 ];
 // ---------- New trip form ----------
@@ -103,7 +103,7 @@ export default function SavedTrips() {
 
       <div className="no-scrollbar mb-6 flex max-w-full overflow-x-auto rounded-xl bg-mist p-1 sm:w-fit">
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button key={key} onClick={() => setParams({ tab: key }, { replace: true })} className={`relative flex items-center shrink-0 gap-2 rounded-lg px-3 py-2 text-sm sm:px-4 ${tab === key ? 'text-leaf-800' : 'text-muted'}`}>
+          <button key={key} onClick={() => setParams({ tab: key }, { replace: true })} className={`relative flex items-center shrink-0 gap-2 rounded-lg px-3 py-2 text-sm sm:px-4 ${tab === key ? 'text-ocean-800' : 'text-muted'}`}>
             {tab === key && <motion.span layoutId="tab-bg" className="absolute inset-0 rounded-lg bg-white shadow-sm" />}
             <Icon className="relative h-4 w-4" /> <span className="relative">{label}</span>
           </button>
@@ -134,7 +134,7 @@ export default function SavedTrips() {
           {itineraries.data.map((it, i) => <ItineraryCard key={it.id} itinerary={it} index={i} onDelete={removeWith(itineraryService, itineraries, 'Itinerary')} />)}
         </div>
       ) : (
-        <EmptyState icon={Sparkles} title="No saved itineraries" action={<Link to="/planner" className="btn-primary">Plan with AI</Link>} />
+        <EmptyState icon={AiPlan} title="No saved itineraries" action={<Link to="/planner" className="btn-primary">Plan with AI</Link>} />
       ))}
 
       {tab === 'places' && (places.loading ? <Loader /> : places.error ? <ErrorState message={places.error.message} onRetry={places.reload} /> : places.data?.length ? (
@@ -142,7 +142,7 @@ export default function SavedTrips() {
           {places.data.map((p, i) => (
             <Card key={p.id} delay={i * 0.03} className="flex items-start gap-3">
               {p.image_url ? <img src={p.image_url} alt="" className="h-14 w-14 rounded-xl object-cover" /> : (
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-leaf-100"><MapPin className="h-5 w-5 text-leaf-700" /></span>
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-ocean-100"><MapPin className="h-5 w-5 text-ocean-700" /></span>
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-ink">{p.name}</p>
@@ -150,7 +150,7 @@ export default function SavedTrips() {
                 <span className="chip mt-2">{p.category}</span>
               </div>
               <button onClick={removeWith(placeService, places, 'Bookmark').bind(null, p.id)} className="p-1.5 text-muted hover:text-red-700" aria-label="Remove bookmark">
-                <Trash2 className="h-4 w-4" />
+                <Trash className="h-4 w-4" />
               </button>
             </Card>
           ))}

@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { Mail } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -25,7 +25,7 @@ export default function ForgotPassword() {
   return (
     <AuthLayout title="Forgot your password?" subtitle="We'll email you a link to choose a new one">
       {status === 'sent' ? (
-        <p className="rounded-xl bg-leaf-50 p-4 text-sm text-leaf-800" role="status">
+        <p className="rounded-xl bg-ocean-50 p-4 text-sm text-ocean-800" role="status">
           If {email} has a TripMate account, a link is on its way. Check your spam folder too. Open it in this browser.
         </p>
       ) : (
@@ -41,7 +41,7 @@ export default function ForgotPassword() {
         </form>
       )}
       <p className="mt-6 text-center text-sm text-muted">
-        <Link to="/login" className="inline-block py-2 font-medium text-leaf-700 hover:underline">Back to log in</Link>
+        <Link to="/login" className="inline-block py-2 font-medium text-ocean-700 hover:underline">Back to log in</Link>
       </p>
     </AuthLayout>
   );

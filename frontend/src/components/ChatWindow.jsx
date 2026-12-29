@@ -1,4 +1,4 @@
-import { Mic, MicOff, Send } from 'lucide-react';
+import { Mic, MicOff, Send } from '../icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSpeech } from '../hooks/useSpeech';
@@ -113,7 +113,7 @@ export default function ChatWindow({ conversationId, onConversationChange, compa
           <button
             type="button"
             onClick={listening ? stop : listen}
-            className={`btn-ghost px-3 ${listening ? 'picked text-leaf-600' : ''}`}
+            className={`btn-ghost px-3 ${listening ? 'picked text-ocean-600' : ''}`}
             aria-label={listening ? 'Stop voice input' : 'Start voice input'}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}

@@ -7,14 +7,14 @@ mapboxgl.accessToken = TOKEN;
 
 // Marker colours per category
 export const MARKER_COLORS = {
-  hotels: '#15804b',
+  hotels: '#0d7f7b',
   restaurants: '#d9622b',
   attractions: '#2563a8',
   fuel: '#7a3fa0',
-  destination: '#0d4f30',
-  start: '#1f9d5f',
+  destination: '#062a4a',
+  start: '#14a89d',
   end: '#c8322b',
-  stop: '#15804b',
+  stop: '#0d7f7b',
   stay: '#b86e00',
 };
 
@@ -73,7 +73,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
       const popup = new mapboxgl.Popup({ offset: 20 }).setHTML(
         `<strong>${escapeHtml(m.title)}</strong>${m.subtitle ? `<br/><span style="opacity:.7;font-size:12px">${escapeHtml(m.subtitle)}</span>` : ''}`,
       );
-      const color = MARKER_COLORS[m.category] || '#15804b';
+      const color = MARKER_COLORS[m.category] || '#0d7f7b';
       const marker = new mapboxgl.Marker(m.label || m.size === 'small' ? { element: pin(m.label, color) } : { color })
         .setLngLat([m.lng, m.lat])
         .setPopup(popup)
@@ -110,7 +110,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
           source: id,
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': selected ? '#15804b' : '#8aa196',
+            'line-color': selected ? '#0d7f7b' : '#7694a4',
             'line-width': selected ? 6 : 4,
             'line-opacity': selected ? 0.95 : 0.6,
           },
@@ -132,7 +132,7 @@ export default function MapView({ center, zoom = 12, markers = NONE, routes = NO
   if (!TOKEN) {
     return (
       <div className={`grid place-items-center rounded-2xl border border-dashed border-line-strong bg-mist p-6 text-center text-sm text-muted ${className}`}>
-        <p>Add <code className="text-leaf-700">VITE_MAPBOX_KEY</code> to frontend/.env to see the map.</p>
+        <p>Add <code className="text-ocean-700">VITE_MAPBOX_KEY</code> to frontend/.env to see the map.</p>
       </div>
     );
   }

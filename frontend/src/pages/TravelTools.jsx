@@ -1,4 +1,4 @@
-import { RotateCcw, Wallet } from 'lucide-react';
+import { RotateCcw, Wallet } from '../icons';
 import { useEffect, useState } from 'react';
 import CurrencyConverter from '../components/CurrencyConverter';
 import ExpenseCalculator from '../components/ExpenseCalculator';

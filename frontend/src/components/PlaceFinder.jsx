@@ -1,4 +1,4 @@
-import { Bookmark, Globe, Navigation, Phone } from 'lucide-react';
+import { Bookmark, Globe, Navigation, Phone } from '../icons';
 import { useEffect, useRef } from 'react';
 import { commonTypes, NO_FILTERS } from '../lib/placeFilters';
 
@@ -16,7 +16,7 @@ function Chips({ label, options, value, onChange }) {
       <p className="mb-1.5 text-xs font-medium text-muted">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {[{ value: null, label: 'Any' }, ...options].map((o) => (
-          <button key={o.label} onClick={() => onChange(o.value)} aria-pressed={value === o.value} className={`chip first-letter:uppercase ${value === o.value ? 'border-leaf-600 bg-leaf-50 text-leaf-800' : ''}`}>
+          <button key={o.label} onClick={() => onChange(o.value)} aria-pressed={value === o.value} className={`chip first-letter:uppercase ${value === o.value ? 'border-ocean-600 bg-ocean-50 text-ocean-800' : ''}`}>
             {o.label}
           </button>
         ))}
@@ -61,13 +61,13 @@ export function PlaceList({ places, total, levels, selectedId, onSelect, onRoute
     <div>
       <p role="status" className="mb-2 text-sm text-body">
         {places.length === total ? `${total} places, closest first` : `${places.length} of ${total} places`}
-        {places.length !== total && <button onClick={() => onClear(NO_FILTERS)} className="ml-2 text-leaf-700 underline">Clear filters</button>}
+        {places.length !== total && <button onClick={() => onClear(NO_FILTERS)} className="ml-2 text-ocean-700 underline">Clear filters</button>}
       </p>
       <ul ref={list} className="relative max-h-96 space-y-2 overflow-y-auto pr-1">
         {places.map((p) => {
           const selected = p.id === selectedId;
           return (
-            <li key={p.id} data-selected={selected} className={`rounded-xl border p-3 text-sm ${selected ? 'border-leaf-600 bg-leaf-50' : 'border-line'}`}>
+            <li key={p.id} data-selected={selected} className={`rounded-xl border p-3 text-sm ${selected ? 'border-ocean-600 bg-ocean-50' : 'border-line'}`}>
               <button onClick={() => onSelect(selected ? null : p.id)} aria-expanded={selected} className="w-full text-left">
                 <span className="block font-medium text-ink">{p.name}</span>
                 <span className="block text-xs text-muted">{[`${p.distanceKm} km`, levelLabel(levels?.[p.id]), p.address].filter(Boolean).join(' · ')}</span>

@@ -1,4 +1,4 @@
-import { Camera, Wand2 } from 'lucide-react';
+import { Camera, Wand } from '../icons';
 import { useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -32,7 +32,7 @@ export default function PhotoDiary() {
             <h2 className="min-w-0 truncate font-semibold text-ink">
               {t.destination} <span className="text-sm font-normal text-muted">· {formatDate(t.start_date)} · {byTrip[t.id]?.length}</span>
             </h2>
-            <Link to={`/trips/${t.id}?tab=photos`} className="shrink-0 text-sm text-leaf-700 hover:underline">Open trip</Link>
+            <Link to={`/trips/${t.id}?tab=photos`} className="shrink-0 text-sm text-ocean-700 hover:underline">Open trip</Link>
           </div>
         ),
       })),
@@ -58,7 +58,7 @@ export default function PhotoDiary() {
         subtitle="Add photos and they're sorted into your trips by the date they were taken"
         actions={
           <>
-            {hasUnsorted && <button onClick={autoSort} className="btn-ghost"><Wand2 className="h-4 w-4" /> Sort by date</button>}
+            {hasUnsorted && <button onClick={autoSort} className="btn-ghost"><Wand className="h-4 w-4" /> Sort by date</button>}
             <PhotoUploader onUploaded={(added) => photos.setData((list) => [...(list || []), ...added])} />
           </>
         }

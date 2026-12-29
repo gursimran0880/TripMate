@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react';
+import { LogOut } from '../icons';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
@@ -11,7 +11,7 @@ export function Avatar({ user, className = 'h-9 w-9 text-sm' }) {
   const url = user?.user_metadata?.avatar_url;
   if (url) return <img src={url} alt="" className={`rounded-full object-cover ${className}`} />;
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-leaf-100 font-semibold text-leaf-800 ${className}`}>
+    <span className={`grid shrink-0 place-items-center rounded-full bg-ocean-100 font-semibold text-ocean-800 ${className}`}>
       {displayName(user, profile)[0].toUpperCase()}
     </span>
   );

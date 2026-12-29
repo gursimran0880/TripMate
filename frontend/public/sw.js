@@ -1,6 +1,6 @@
 // Lets TripMate open from the home screen without a connection.
 // Only the app's own files are cached; trips, photos and other data always come from the network.
-const CACHE = 'tripmate-v1';
+const CACHE = 'tripmate-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('/')).then(() => self.skipWaiting()));

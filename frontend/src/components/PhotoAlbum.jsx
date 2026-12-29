@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Trash } from '../icons';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { photoService } from '../services/photoService';
@@ -54,7 +54,7 @@ export default function PhotoAlbum({ photos, setPhotos, groups, trips }) {
         {selected?.size > 0 && (
           <>
             <div className="w-44"><TripSelect trips={trips} placeholder="Move to..." onChange={(id) => move([...selected], id)} /></div>
-            <button onClick={() => remove([...selected])} className="btn-ghost px-3 text-red-700" aria-label="Delete selected"><Trash2 className="h-4 w-4" /></button>
+            <button onClick={() => remove([...selected])} className="btn-ghost px-3 text-red-700" aria-label="Delete selected"><Trash className="h-4 w-4" /></button>
           </>
         )}
       </div>

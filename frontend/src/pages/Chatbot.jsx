@@ -1,4 +1,4 @@
-import { MessageSquarePlus, MessageSquareText, Trash2 } from 'lucide-react';
+import { MessageSquarePlus, MessageSquareText, Trash } from '../icons';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import ChatWindow from '../components/ChatWindow';
@@ -38,14 +38,14 @@ export default function Chatbot() {
               <button
                 onClick={() => open(c.id)}
                 className={`flex flex-1 items-center gap-2 truncate rounded-lg px-2.5 py-2 text-left text-sm ${
-                  c.id === conversationId ? 'bg-leaf-50 text-leaf-800' : 'text-muted hover:bg-mist'
+                  c.id === conversationId ? 'bg-ocean-50 text-ocean-800' : 'text-muted hover:bg-mist'
                 }`}
               >
                 <MessageSquareText className="h-4 w-4 shrink-0" />
                 <span className="truncate">{c.title || 'New conversation'}</span>
               </button>
               <button onClick={() => remove(c.id)} className="p-1.5 text-muted hover:text-red-700 lg:opacity-0 lg:group-hover:opacity-100" aria-label="Delete conversation">
-                <Trash2 className="h-4 w-4" />
+                <Trash className="h-4 w-4" />
               </button>
             </li>
           ))}

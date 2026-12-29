@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { MapPin, Search } from 'lucide-react';
+import { MapPin, Search } from '../icons';
 import { useEffect, useId, useState } from 'react';
 import { useDebounce } from '../hooks/useDebounce';
 import { mapService } from '../services/mapService';
@@ -111,7 +111,7 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, pointerEvents: 'none' }} // a fading list must not catch the next click
             onMouseDown={(e) => e.preventDefault()} // keep the focus, so the list stays open until the click lands
-            className="card absolute shadow-lg shadow-leaf-900/10 z-30 mt-2 w-full overflow-hidden rounded-xl bg-white"
+            className="card absolute shadow-lg shadow-ocean-900/10 z-30 mt-2 w-full overflow-hidden rounded-xl bg-white"
           >
             {results.map((r, i) => (
               <li
@@ -122,7 +122,7 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
                 onClick={() => choose(r)}
                 className={`flex cursor-pointer items-start gap-2 px-4 py-2.5 text-left text-sm hover:bg-mist ${i === active ? 'bg-mist' : ''}`}
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-leaf-700" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ocean-700" />
                 <span className="min-w-0">
                   <span className="text-ink">{r.name}</span>
                   {r.area && <span className="block text-xs text-muted">{r.area}</span>}
@@ -133,7 +133,7 @@ export default function PlaceSearch({ onSelect, value, onChange, destinationsOnl
         )}
       </AnimatePresence>
       {open && !showList && message && (
-        <p role="status" className="card absolute z-30 mt-2 w-full rounded-xl px-4 py-3 text-sm text-muted shadow-lg shadow-leaf-900/10">{message}</p>
+        <p role="status" className="card absolute z-30 mt-2 w-full rounded-xl px-4 py-3 text-sm text-muted shadow-lg shadow-ocean-900/10">{message}</p>
       )}
     </div>
   );

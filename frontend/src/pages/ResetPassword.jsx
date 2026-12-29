@@ -42,7 +42,7 @@ export default function ResetPassword() {
         <PasswordInput id="confirm" label="Type it again" minLength={6} autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
         <button disabled={saving} className="btn-primary w-full">{saving ? 'Saving...' : 'Save password'}</button>
       </form>
-      <p className="mt-6 text-center text-sm"><Link to="/dashboard" className="font-medium text-leaf-700 hover:underline">Cancel</Link></p>
+      <p className="mt-6 text-center text-sm"><Link to="/dashboard" className="font-medium text-ocean-700 hover:underline">Cancel</Link></p>
     </AuthLayout>
   );
 }
