@@ -2,6 +2,8 @@
 
 A travel planning web app for phones and computers: AI itineraries on a map, weather for your trip dates, hotels, a photo diary sorted by trip, and similar-trip ideas.
 
+**New here?** [How TripMate works inside (PDF)](docs/TripMate-Architecture-Guide.pdf) explains the whole project with pictures and flowcharts, for people with no technical knowledge.
+
 Based on [travelAI](https://github.com/KanavBansal1/travelAI) by Kanav Bansal.
 
 **AI Planner** (`/planner`): enter where you start, where you go, the date, days and budget. The plan holds the best way to get there, hotel suggestions, and each day's route and weather. Fares, times and hotel prices in it are AI estimates.
