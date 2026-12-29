@@ -4,7 +4,8 @@
 
 export const env = {
   port: Number(process.env.PORT) || 5000,
-  trustProxy: Number(process.env.TRUST_PROXY) || 0, // number of proxies in front of the server
+  // Number of proxies in front of the server. Vercel always has one, whatever a copied .env says.
+  trustProxy: process.env.VERCEL ? 1 : Number(process.env.TRUST_PROXY) || 0,
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim()),
   geminiKey: process.env.GEMINI_API_KEY,
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',

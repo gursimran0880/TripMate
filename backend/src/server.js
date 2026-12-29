@@ -29,4 +29,9 @@ app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(env.port, () => console.log(`🚀 TripMate API running on http://localhost:${env.port}`));
+// Vercel runs the exported app itself. Everywhere else, start listening.
+if (!process.env.VERCEL) {
+  app.listen(env.port, () => console.log(`🚀 TripMate API running on http://localhost:${env.port}`));
+}
+
+export default app;

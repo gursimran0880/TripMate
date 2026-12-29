@@ -38,7 +38,8 @@ Based on [travelAI](https://github.com/KanavBansal1/travelAI) by Kanav Bansal.
 
 ```
 tripmate/
-├── render.yaml                 # one-click backend deploy on Render
+├── vercel.json                 # deploys the website and the API together on Vercel
+├── render.yaml                 # optional: backend on Render instead
 ├── supabase/
 │   ├── schema.sql              # tables, trigger, Row Level Security
 │   └── seed.sql                # optional dummy data
@@ -55,7 +56,7 @@ tripmate/
 │       └── utils/              # AppError, fetch helper
 └── frontend/
     ├── .env.example
-    ├── vercel.json             # SPA rewrites for React Router
+    ├── vercel.json             # SPA rewrites, used only when the frontend is deployed alone
     └── src/
         ├── main.jsx / App.jsx  # router, lazy-loaded pages, toasts
         ├── index.css           # Tailwind v4 theme + card / button utilities
@@ -239,25 +240,22 @@ MAPBOX_TOKEN=
 
 ---
 
-## 8️⃣ Deployment
+## 8️⃣ Deployment (Vercel)
 
-### Database: Supabase
-It's already hosted. After deploying the frontend, go to **Authentication → URL Configuration**: set **Site URL** to your Vercel URL and add `https://your-app.vercel.app/**` to the redirect URLs.
+The website and the API deploy together as one Vercel project, on one address. The root `vercel.json` sends `/api` to `backend/` and everything else to `frontend/`. It uses [Vercel Services](https://vercel.com/docs/services), which is in beta and works on the free plan.
 
-### Backend: Render
-1. Push this repo to GitHub.
-2. Render → **New → Blueprint** → select the repo. `render.yaml` sets up the service (root `backend`, `npm ci`, `npm start`, health check `/health`).
-   *Manual alternative:* New → Web Service, Root Directory `backend`, Build `npm ci`, Start `npm start`.
-3. Fill in the env vars. Set `CLIENT_URL` to your Vercel URL (comma-separate several, e.g. a preview URL).
-4. Note the URL, e.g. `https://tripmate-api.onrender.com`.
-> Free Render instances sleep after inactivity, so the first request can take about 30–50 seconds.
-
-### Frontend: Vercel
-1. Vercel → **Add New → Project** → import the repo.
-2. **Root Directory:** `frontend`. The framework preset is detected as Vite (build `npm run build`, output `dist`).
-3. Add the env vars `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_MAPBOX_KEY`, and `VITE_API_URL=https://tripmate-api.onrender.com/api`.
-4. Deploy. `vercel.json` rewrites every path to `index.html`, so refreshing `/dashboard` works.
+1. Vercel → **Add New → Project** → import this repo. Keep **Root Directory** as the top folder of the repo.
+2. **Environment Variables:** paste the contents of your `backend/.env` and `frontend/.env`. The local-only values (`PORT`, `TRUST_PROXY`, `CLIENT_URL`, `VITE_API_URL`) can stay in or be left out; Vercel ignores them.
+3. **Deploy**, then open `https://your-app.vercel.app/health`. It should say `"status":"ok"`.
+4. Supabase → **Authentication → URL Configuration**: set **Site URL** to your Vercel URL and add `https://your-app.vercel.app/**` to the redirect URLs. Keep `http://localhost:5173/**` so local login still works. Google login needs no other change.
 5. In the Mapbox account, optionally restrict your public token to your Vercel domain.
+
+Every merge to `main` deploys again by itself. `VITE_` values are built into the site, so redeploy after changing one.
+
+> Request limits are counted per running copy of the API, so on Vercel they are approximate.
+
+### Alternative: API on Render
+`render.yaml` can still run the backend on its own (Render → **New → Blueprint**, with `CLIENT_URL` set to your site's address). For that, import the repo in Vercel with **Root Directory** `frontend` and set `VITE_API_URL=https://your-api.onrender.com/api`. Free Render instances sleep when idle, so the first request can take about 30 to 50 seconds.
 
 ---
 
